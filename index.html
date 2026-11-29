@@ -3437,6 +3437,30 @@ const SKATERS = [];
   SKATERS.push({ c, ph: i * 1.57, sp: 0.32 + i * 0.05, r: 0.55 + (i % 2) * 0.22, dir: i % 3 === 2 ? -1 : 1 });
 });
 const SK = { vx: 0, vz: 0, px: null, pz: null, trick: null, t0: 0, on: false };
+// ⛸️ 스케이트 신발: 빙판 위에서는 하얀 부츠 + 은색 날로 바꿔 신어요
+const skBootM = M(0xfafafa, { roughness: 0.45 }), skBladeM = M(0xd9dee6, { metalness: 0.9, roughness: 0.2 }), skLaceM = M(0x9ab4d6);
+function setSkates(c, on) {
+  const L = c && c.userData && c.userData.legs; if (!L) return;
+  for (const leg of L) {
+    if (!leg.userData.skate && on) { const g = new THREE.Group();
+      box(0.17, 0.2, 0.27, skBootM, 0, -0.42, 0.03, g); box(0.172, 0.03, 0.12, skLaceM, 0, -0.35, 0.08, g);
+      box(0.03, 0.05, 0.34, skBladeM, 0, -0.535, 0.03, g); leg.add(g); leg.userData.skate = g; }
+    if (leg.userData.skate) leg.userData.skate.visible = on;
+    for (const m of leg.children) if (m !== leg.userData.skate && m.position && Math.abs(m.position.y + 0.5) < 0.01) m.visible = !on;   // 원래 신발
+  }
+}
+setTimeout(() => SKATERS.forEach(s => setSkates(s.c, true)), 0);
+// 기술 동작: 그리기 바로 전에 다시 적용해서 다른 움직임에 덮이지 않게
+function skatePose() {
+  if (!SK.on || !SK.trick) return;
+  const p = player.position, u = player.userData, k = (performance.now() - SK.t0) / 1000;
+  if (SK.trick === 'spin') { const d = 1.6; player.rotation.y = SK.ry0 + Math.min(k / d, 1) * Math.PI * 6; if (u.arms) { u.arms[0].rotation.z = 2.8; u.arms[1].rotation.z = -2.8; } if (u.legs) { u.legs[1].rotation.x = -0.5; u.legs[0].rotation.x = 0; } if (k > d) SK.trick = null; }
+  else if (SK.trick === 'glide') { const d = 2.2; if (u.legs) { u.legs[1].rotation.x = -1.3; u.legs[0].rotation.x = 0; } player.rotation.x = 0.25; if (u.arms) { u.arms[0].rotation.z = 1.5; u.arms[1].rotation.z = -1.5; } if (k > d) { SK.trick = null; player.rotation.x = 0; } }
+  else { const d = SK.trick === 'axel' ? 1.1 : 0.8, H = SK.trick === 'axel' ? 1.3 : 0.8, turns = SK.trick === 'axel' ? 2.5 : 1;
+    const f = Math.min(k / d, 1), y = Math.sin(f * Math.PI) * H; p.y = y; u.jumpY = 0; u.jumpV = 0; player.rotation.y = SK.ry0 + f * Math.PI * 2 * turns;
+    if (u.arms) { u.arms[0].rotation.z = 0.3; u.arms[1].rotation.z = -0.3; u.arms[0].rotation.x = u.arms[1].rotation.x = 0; } if (u.legs) { u.legs[0].rotation.x = 0; u.legs[1].rotation.x = 0.4; }
+    if (k > d) { SK.trick = null; p.y = 0; } }
+}
 function skateTrick(k) {
   if (!SK.on || SK.trick) return;
   SK.trick = k; SK.t0 = performance.now(); SK.ry0 = player.rotation.y;
@@ -3447,12 +3471,13 @@ function skateTick() {
   requestAnimationFrame(skateTick);
   try {
     const p = player.position, on = mode === 'walk' && inRink(p.x, p.z) && !sitting;
-    if (on !== SK.on) { SK.on = on; $('skHud').classList.toggle('show', on); if (on) { SK.px = p.x; SK.pz = p.z; SK.vx = SK.vz = 0; toast('⛸️ 빙판 위예요! 미끄러져요~ 기술도 해 보세요'); } else { SK.trick = null; player.userData.jumpY = 0; } }
+    if (on !== SK.on) { SK.on = on; setSkates(player, on); if (!on) player.rotation.x = 0; $('skHud').classList.toggle('show', on); if (on) { SK.px = p.x; SK.pz = p.z; SK.vx = SK.vz = 0; toast('⛸️ 빙판 위예요! 미끄러져요~ 기술도 해 보세요'); } else { SK.trick = null; player.userData.jumpY = 0; } }
     $('tcNear').style.visibility = on ? 'hidden' : '';
     for (const s of SKATERS) { const t = performance.now() / 1000 * s.sp * s.dir + s.ph, rx = (RINK.rx - 1.6) * s.r + 1.2, rz = (RINK.rz - 1.4) * s.r + 0.8;
       s.c.position.set(RINK.x + Math.cos(t) * rx, 0.05, RINK.z + Math.sin(t) * rz); s.c.rotation.y = Math.atan2(-Math.sin(t) * rx * s.dir, Math.cos(t) * rz * s.dir);
       const u = s.c.userData; if (u.arms) { u.arms[0].rotation.z = 1.1; u.arms[1].rotation.z = -1.1; } if (u.legs) { u.legs[0].rotation.x = Math.sin(t * 6) * 0.35; u.legs[1].rotation.x = -Math.sin(t * 6) * 0.35; } }
     if (!on) return;
+    if (player.userData.legs && !player.userData.legs[0].userData.skate) setSkates(player, true);
     // 미끄러짐: 내가 움직인 만큼은 천천히 반영하고, 멈춰도 계속 미끄러져요
     const dt = 1 / 60, dx = p.x - SK.px, dz = p.z - SK.pz;
     SK.vx += (dx / dt - SK.vx) * 0.06; SK.vz += (dz / dt - SK.vz) * 0.06; SK.vx *= 0.992; SK.vz *= 0.992;
@@ -3464,17 +3489,10 @@ function skateTick() {
     const u = player.userData, sp = Math.hypot(SK.vx, SK.vz);
     if (sp > 0.4 && !SK.trick) player.rotation.y = Math.atan2(SK.vx, SK.vz);
     if (u.arms) { u.arms[0].rotation.z = 0.9; u.arms[1].rotation.z = -0.9; }
-    if (!SK.trick) return;
-    const k = (performance.now() - SK.t0) / 1000;
-    if (SK.trick === 'spin') { const d = 1.6; player.rotation.y = SK.ry0 + Math.min(k / d, 1) * Math.PI * 6; if (u.arms) { u.arms[0].rotation.z = 2.8; u.arms[1].rotation.z = -2.8; } if (k > d) SK.trick = null; }
-    else if (SK.trick === 'glide') { const d = 2.2; if (u.legs) { u.legs[1].rotation.x = -1.3; u.legs[0].rotation.x = 0; } player.rotation.x = 0.25; if (u.arms) { u.arms[0].rotation.z = 1.5; u.arms[1].rotation.z = -1.5; } if (k > d) { SK.trick = null; player.rotation.x = 0; } }
-    else { const d = SK.trick === 'axel' ? 0.95 : 0.7, H = SK.trick === 'axel' ? 1.0 : 0.6, turns = SK.trick === 'axel' ? 2.5 : 1;
-      const f = Math.min(k / d, 1), y = Math.sin(f * Math.PI) * H; p.y = y; u.jumpY = y; player.rotation.y = SK.ry0 + f * Math.PI * 2 * turns;
-      if (u.arms) { u.arms[0].rotation.z = 0.3; u.arms[1].rotation.z = -0.3; } if (u.legs) { u.legs[0].rotation.x = 0; u.legs[1].rotation.x = 0.4; }
-      if (k > d) { SK.trick = null; p.y = 0; u.jumpY = 0; } }
+    skatePose();
   } catch (e) {}
 }
-setTimeout(() => { $('skHud').addEventListener('click', e => { const b = e.target.closest('button[data-sk]'); if (b) skateTrick(b.dataset.sk); }); requestAnimationFrame(skateTick); }, 1500);
+setTimeout(() => { for (const ev of ['pointerdown', 'touchstart', 'mousedown']) $('skHud').addEventListener(ev, e => e.stopPropagation(), { passive: true }); $('skHud').addEventListener('click', e => { const b = e.target.closest('button[data-sk]'); if (b) skateTrick(b.dataset.sk); }); requestAnimationFrame(skateTick); }, 1500);
 function nearBigTree() { return mode === 'walk' && Math.hypot(player.position.x - BIGT.x, player.position.z - BIGT.z) < 50; }
 /* 🎅 트리 꼭대기에서 빙글빙글 도는 산타 썰매 + 루돌프 + 현수막 비행기 */
 const TOPPER = (() => {
@@ -7375,6 +7393,7 @@ function animate() {
     controls.target.lerpVectors(fly.ft, fly.tt, e);
     if (k >= 1) fly = null;
   }
+  try { skatePose(); } catch (e) {}
   controls.update();
   renderer.render(scene, camera);
 }

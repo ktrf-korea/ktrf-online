@@ -3267,9 +3267,26 @@ const BIGT = { x: -16, z: -28 }, BIGS = 2.5;   // 2026년 기념 26m 트리
   const disk = new THREE.Mesh(new THREE.CircleGeometry(11.5, 80), new THREE.MeshStandardMaterial({ map: pv, roughness: 0.85 }));
   disk.rotation.x = -Math.PI / 2; disk.position.set(BIGT.x, 0.025, BIGT.z); disk.receiveShadow = true; scene.add(disk);
   // 문 → 광장 길
-  const path = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.8), new THREE.MeshStandardMaterial({ map: pv, roughness: 0.85 })); path.rotation.x = -Math.PI / 2; path.position.set(-7.9, 0.02, -1.1); scene.add(path);
+  const carpetTex = canvasTex(128, 256, (c, w, h) => { c.fillStyle = '#a3101c'; c.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 4) { c.fillStyle = `rgba(0,0,0,${0.04 + (y % 8 ? 0 : 0.04)})`; c.fillRect(0, y, w, 2); }
+    c.fillStyle = '#d4a63a'; c.fillRect(6, 0, 7, h); c.fillRect(w - 13, 0, 7, h); c.fillStyle = '#7d0a14'; c.fillRect(0, 0, 6, h); c.fillRect(w - 6, 0, 6, h); }, [1, 1]);
+  const carpetM = () => new THREE.MeshStandardMaterial({ map: carpetTex, roughness: 0.95 });
+  const carpet = (x0, z0, x1, z1, wd = 2.0) => { const len = Math.hypot(x1 - x0, z1 - z0); const t = carpetTex.clone ? carpetTex.clone() : carpetTex; if (t.repeat) { t.needsUpdate = true; t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, Math.max(1, len / 3)); }
+    const m = new THREE.Mesh(new THREE.BoxGeometry(wd, 0.04, len + 0.05), new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 })); m.position.set((x0 + x1) / 2, 0.045, (z0 + z1) / 2); m.rotation.y = Math.atan2(x1 - x0, z1 - z0); m.receiveShadow = true; scene.add(m); return m; };
+  const path = { rotation: {}, position: { set() {} } }; carpet(-5.6, -1.1, -9.6, -1.6);
   { const ax = -9.6, az = -1.6, bx = BIGT.x + 7.5, bz = BIGT.z + 9.0, len = Math.hypot(bx - ax, bz - az);
-    const p2 = new THREE.Mesh(new THREE.PlaneGeometry(1.8, len), new THREE.MeshStandardMaterial({ map: pv, roughness: 0.85 })); p2.rotation.order = 'YXZ'; p2.rotation.set(-Math.PI / 2, Math.atan2(bx - ax, bz - az), 0); p2.position.set((ax + bx) / 2, 0.021, (az + bz) / 2); scene.add(p2); }
+    carpet(ax, az, bx, bz);
+    // 트리 둘레 동쪽으로 돌아 북쪽 스케이트장까지 레드카펫
+    const R0 = 9.4, a0 = Math.atan2(bz - BIGT.z, bx - BIGT.x), a1 = -Math.PI / 2, n = 14; let px = BIGT.x + Math.cos(a0) * R0, pz = BIGT.z + Math.sin(a0) * R0;
+    carpet(bx, bz, px, pz);
+    for (let i = 1; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, qx = BIGT.x + Math.cos(a) * R0, qz = BIGT.z + Math.sin(a) * R0; carpet(px, pz, qx, qz, 1.8); px = qx; pz = qz; }
+    carpet(px, pz, BIGT.x, -46.8, 2.0);
+    // 길 안내 표지판
+    const sg = canvasTex(512, 150, (c, w, h) => { c.fillStyle = '#1d4e89'; c.beginPath(); c.roundRect(4, 4, w - 8, h - 8, 26); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 5; c.stroke();
+      c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = `900 46px ${FONT}`; c.fillText('⛸️ 스케이트장 →', w / 2, 70); c.font = `700 28px ${FONT}`; c.fillText('레드카펫을 따라가요', w / 2, 116); });
+    const sx2 = bx + 1.6, sz2 = bz + 1.2; const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.4, 8), M(0x2b2b2e)); pole.position.set(sx2, 1.2, sz2); scene.add(pole);
+    for (const d of [0, Math.PI]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.56), new THREE.MeshBasicMaterial({ map: sg, toneMapped: false })); const ry = d + 0.5; b.position.set(sx2 + Math.sin(ry) * 0.02, 2.2, sz2 + Math.cos(ry) * 0.02); b.rotation.y = ry; scene.add(b); }
+    colliders.push([sx2 - 0.12, sx2 + 0.12, sz2 - 0.12, sz2 + 0.12]); }
   // 문틀 (어두운 돌) + 문 위 간판
   const ds = M(0x3b3430, { roughness: 0.3 });
   box(0.3, 3, 0.3, ds, -6, 1.5, -2.0); box(0.3, 3, 0.3, ds, -6, 1.5, -0.2); box(0.3, 0.5, 2.1, ds, -6, 2.75, -1.1);
@@ -3328,13 +3345,13 @@ const bigR = y => Math.max(0.35, 3.1 * (1 - (y - 0.6) / 9.6));   // 높이 y에�
   // 반짝이 전구 줄 (나선)
   for (let i = 0; i < 120; i++) { const yy = 0.8 + i / 120 * 9.0, a = i * 0.62, r = bigR(yy) + 0.07;
     const l = new THREE.Mesh(new THREE.SphereGeometry(0.065, 6, 5), new THREE.MeshBasicMaterial({ color: [0xfff1a8, 0xffd0a0, 0xfff8e0][i % 3], toneMapped: false })); l.position.set(Math.cos(a) * r, yy, Math.sin(a) * r); bigTree.add(l); bigLights.push(l); }
-  colliders.push([BIGT.x - 3.2 * BIGS, BIGT.x + 3.2 * BIGS, BIGT.z - 3.2 * BIGS, BIGT.z + 3.2 * BIGS]);
+  { const r = 3.1 * BIGS, q = r * 0.71, w2 = r * 0.41; colliders.push([BIGT.x - r, BIGT.x + r, BIGT.z - w2, BIGT.z + w2], [BIGT.x - q, BIGT.x + q, BIGT.z - q, BIGT.z + q], [BIGT.x - w2, BIGT.x + w2, BIGT.z - r, BIGT.z + r]); }
   label('📚 마음 책갈피 트리', BIGT.x, 11.7 * BIGS + 0.6, BIGT.z, 4.4);
 }
 /* 🎅 트리 옆 큰 산타 인형 (선물 상자 위에 앉아 손 흔들기) */
 const SANTA = (() => {
-  const g = new THREE.Group(), sx = BIGT.x + 10.2, sz = BIGT.z + 2.0; g.position.set(sx, 0, sz);
-  g.rotation.y = Math.atan2((BIGT.x + 13) - sx, (BIGT.z + 18) - sz); g.scale.setScalar(2.8); scene.add(g);
+  const g = new THREE.Group(), sx = BIGT.x - 13.4, sz = BIGT.z + 1.5; g.position.set(sx, 0, sz);
+  g.rotation.y = Math.atan2((BIGT.x - 6) - sx, (BIGT.z + 18) - sz); g.scale.setScalar(2.8); scene.add(g);
   const red = M(0xc8202a, { roughness: 0.75 }), white = M(0xfafafa, { roughness: 0.95 }), black = M(0x1b1b1f, { roughness: 0.5 }), skin = M(0xf2c9a8, { roughness: 0.8 }), gold = M(0xe8c25a, { metalness: 0.6, roughness: 0.3 });
   const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, sc) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); if (sc) m.scale.set(...sc); m.castShadow = true; g.add(m); return m; };
   // 선물 상자 의자
@@ -3456,7 +3473,88 @@ function skateTick() {
 }
 setTimeout(() => { $('skHud').addEventListener('click', e => { const b = e.target.closest('button[data-sk]'); if (b) skateTrick(b.dataset.sk); }); requestAnimationFrame(skateTick); }, 1500);
 function nearBigTree() { return mode === 'walk' && Math.hypot(player.position.x - BIGT.x, player.position.z - BIGT.z) < 50; }
+/* 🎅 트리 꼭대기에서 빙글빙글 도는 산타 썰매 + 루돌프 + 현수막 비행기 */
+const TOPPER = (() => {
+  const g = new THREE.Group(); g.position.set(0, 9.55, 0); bigTree.add(g);
+  const R = 1.75, Mx = (c, o) => M(c, Object.assign({ roughness: 0.55 }, o || {}));
+  // 금색 회전 축 + 팔 두 개
+  const ax = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.7, 8), Mx(0xd4a63a, { metalness: 0.7, roughness: 0.3 })); ax.position.y = 0.2; g.add(ax);
+  for (const d of [0, Math.PI]) { const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, R, 6), Mx(0xd4a63a, { metalness: 0.7, roughness: 0.3 })); arm.rotation.z = Math.PI / 2; arm.rotation.y = d; arm.position.set(Math.cos(d) * R / 2, 0.5, -Math.sin(d) * R / 2); g.add(arm); }
+  // 🛷 썰매 + 산타 + 루돌프 (팔 한쪽 끝)
+  const sl = new THREE.Group(); sl.position.set(R, 0.42, 0); sl.rotation.y = Math.PI; sl.scale.setScalar(0.95); g.add(sl);
+  const red = Mx(0xc8202a), gold = Mx(0xe8c25a, { metalness: 0.6, roughness: 0.3 }), white = Mx(0xfafafa, { roughness: 0.9 }), brown = Mx(0x7a4b2a), dk = Mx(0x3b2414);
+  const add = (par, geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); par.add(m); return m; };
+  add(sl, new THREE.BoxGeometry(0.22, 0.12, 0.42), red, 0, 0.08, 0); add(sl, new THREE.BoxGeometry(0.22, 0.16, 0.06), red, 0, 0.16, -0.19);
+  for (const s2 of [-1, 1]) { add(sl, new THREE.BoxGeometry(0.02, 0.02, 0.5), gold, s2 * 0.1, -0.02, 0.02); add(sl, new THREE.TorusGeometry(0.05, 0.012, 6, 12, Math.PI), gold, s2 * 0.1, 0.03, 0.27, 0, Math.PI / 2, -Math.PI / 2); }
+  add(sl, new THREE.SphereGeometry(0.08, 12, 10), red, 0, 0.22, -0.05);   // 산타 몸
+  add(sl, new THREE.SphereGeometry(0.055, 12, 10), Mx(0xf2c9a8), 0, 0.34, -0.05); add(sl, new THREE.SphereGeometry(0.05, 10, 8, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5), white, 0, 0.33, -0.03);
+  add(sl, new THREE.ConeGeometry(0.05, 0.12, 12), red, 0, 0.42, -0.06, -0.3); add(sl, new THREE.SphereGeometry(0.018, 8, 6), white, 0, 0.47, -0.09);
+  add(sl, new THREE.SphereGeometry(0.09, 10, 8), brown, 0, 0.2, -0.17);   // 선물 자루
+  const deer = [];
+  for (let k = 0; k < 2; k++) { const d = new THREE.Group(); d.position.set(0, 0.12, 0.62 + k * 0.32); sl.add(d); deer.push(d);
+    add(d, new THREE.CapsuleGeometry(0.045, 0.14, 4, 8), brown, 0, 0.06, 0, Math.PI / 2);
+    add(d, new THREE.SphereGeometry(0.04, 10, 8), brown, 0, 0.14, 0.11); add(d, new THREE.SphereGeometry(0.016, 8, 6), k === 1 ? Mx(0xff2020, { emissive: 0xff0000, emissiveIntensity: 0.8 }) : dk, 0, 0.135, 0.15);
+    for (const s2 of [-1, 1]) { add(d, new THREE.CylinderGeometry(0.006, 0.006, 0.08, 4), dk, s2 * 0.02, 0.2, 0.1, 0, 0, s2 * 0.4); add(d, new THREE.CylinderGeometry(0.005, 0.005, 0.05, 4), dk, s2 * 0.04, 0.22, 0.1, 0, 0, s2 * 1.2);
+      for (const f of [-1, 1]) add(d, new THREE.CylinderGeometry(0.012, 0.012, 0.1, 5), dk, s2 * 0.03, 0.0, f * 0.07); } }
+  add(sl, new THREE.CylinderGeometry(0.004, 0.004, 0.8, 4), gold, 0, 0.18, 0.55, Math.PI / 2);   // 고삐
+  // ✈️ 현수막 비행기 (반대쪽 팔 끝)
+  const pl = new THREE.Group(); pl.position.set(-R, 0.5, 0); g.add(pl);
+  const yel = Mx(0xf1c40f), blu = Mx(0x2e86c1);
+  add(pl, new THREE.CapsuleGeometry(0.05, 0.22, 4, 10), yel, 0, 0, 0, Math.PI / 2);
+  add(pl, new THREE.BoxGeometry(0.42, 0.015, 0.08), blu, 0, 0.02, 0.05); add(pl, new THREE.BoxGeometry(0.42, 0.015, 0.08), blu, 0, 0.1, 0.05);
+  add(pl, new THREE.BoxGeometry(0.14, 0.012, 0.05), blu, 0, 0.03, -0.15); add(pl, new THREE.BoxGeometry(0.012, 0.07, 0.05), blu, 0, 0.06, -0.15);
+  const prop = add(pl, new THREE.BoxGeometry(0.16, 0.02, 0.01), dk, 0, 0, 0.17);
+  const bt = canvasTex(512, 96, (c, w, h) => { c.fillStyle = '#c8202a'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = `900 54px ${FONT}`; c.textAlign = 'center'; c.fillText('MERRY CHRISTMAS', w / 2, 66); });
+  const ban = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.14), new THREE.MeshBasicMaterial({ map: bt, side: THREE.DoubleSide })); ban.rotation.y = Math.PI / 2; ban.position.set(0, 0, -0.62); pl.add(ban);
+  add(pl, new THREE.CylinderGeometry(0.003, 0.003, 0.2, 4), dk, 0, 0, -0.26, Math.PI / 2);
+  return { g, sl, pl, deer, prop, ban };
+})();
+function updateTopper(t) {
+  TOPPER.g.rotation.y = -t * 0.55;
+  TOPPER.sl.position.y = 0.42 + Math.sin(t * 2.2) * 0.06; TOPPER.pl.position.y = 0.5 + Math.sin(t * 2.2 + 2) * 0.06;
+  TOPPER.deer.forEach((d, i) => { d.rotation.x = Math.sin(t * 6 + i) * 0.12; });
+  TOPPER.prop.rotation.z = t * 25; TOPPER.ban.rotation.x = Math.sin(t * 5) * 0.12;
+}
+/* 🚂 트리 둘레 바닥을 빙글빙글 도는 크리스마스 기차 */
+const TRAIN = (() => {
+  const RR = 10.8, cx = BIGT.x, cz = BIGT.z, rail = M(0x5a5f66, { metalness: 0.7, roughness: 0.35 }), wood = M(0x6b4a2e, { roughness: 0.9 });
+  for (const r of [RR - 0.32, RR + 0.32]) { const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.045, 6, 160), rail); t.rotation.x = Math.PI / 2; t.position.set(cx, 0.1, cz); scene.add(t); }
+  const n = Math.round(Math.PI * 2 * RR / 0.6), sg = new THREE.BoxGeometry(0.95, 0.06, 0.18);
+  const im = new THREE.InstancedMesh(sg, wood, n), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; q.setFromAxisAngle(up, -a); m4.compose(new THREE.Vector3(cx + Math.cos(a) * RR, 0.06, cz + Math.sin(a) * RR), q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i, m4); }
+  scene.add(im);
+  const cars = [], red = M(0xc8202a, { roughness: 0.5 }), blk = M(0x1d1f24, { roughness: 0.4, metalness: 0.4 }), gold = M(0xe8c25a, { metalness: 0.6, roughness: 0.3 }), grn = M(0x1f6b3b, { roughness: 0.5 });
+  const wheel = (g, x, z, r = 0.16) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.08, 14), blk); w.rotation.z = Math.PI / 2; w.position.set(x, r, z); g.add(w); const h = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.4, r * 0.4, 0.09, 10), gold); h.rotation.z = Math.PI / 2; h.position.set(x, r, z); g.add(h); };
+  const box = (g, w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+  // 기관차
+  const lo = new THREE.Group(); scene.add(lo); cars.push(lo);
+  box(lo, 0.8, 0.12, 1.5, blk, 0, 0.22, 0);
+  const boiler = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.95, 18), grn); boiler.rotation.x = Math.PI / 2; boiler.position.set(0, 0.6, 0.25); lo.add(boiler);
+  for (const z of [0.0, 0.5]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.03, 6, 20), gold); b.position.set(0, 0.6, z); lo.add(b); }
+  const chim = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.07, 0.35, 12), blk); chim.position.set(0, 1.0, 0.55); lo.add(chim);
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfff1a8, toneMapped: false })); lamp.position.set(0, 0.62, 0.75); lo.add(lamp);
+  box(lo, 0.78, 0.75, 0.55, red, 0, 0.66, -0.45); box(lo, 0.9, 0.08, 0.7, blk, 0, 1.07, -0.45);
+  box(lo, 0.5, 0.25, 0.04, M(0xfff1c2, { emissive: 0xffd27a, emissiveIntensity: 0.6 }), 0, 0.8, -0.17);
+  for (const z of [0.5, 0.05, -0.45]) for (const s2 of [-1, 1]) wheel(lo, s2 * 0.38, z, z === -0.45 ? 0.2 : 0.15);
+  // 선물 칸 3개
+  const giftC = [[0xc8202a, 0xe8c25a], [0x2e86c1, 0xffffff], [0xf1c40f, 0xc8202a]];
+  for (let k = 0; k < 3; k++) { const c = new THREE.Group(); scene.add(c); cars.push(c);
+    box(c, 0.75, 0.12, 1.1, blk, 0, 0.22, 0); box(c, 0.75, 0.32, 1.1, k % 2 ? grn : red, 0, 0.44, 0); box(c, 0.8, 0.05, 1.14, gold, 0, 0.62, 0);
+    for (const [dz, sz] of [[-0.25, 0.36], [0.22, 0.3]]) { const [gc, rc] = giftC[(k + (dz > 0 ? 1 : 0)) % 3]; box(c, sz, sz, sz, M(gc), 0, 0.65 + sz / 2, dz); box(c, sz + 0.01, sz + 0.01, 0.05, M(rc), 0, 0.65 + sz / 2, dz); box(c, 0.05, sz + 0.01, sz + 0.01, M(rc), 0, 0.65 + sz / 2, dz); }
+    for (const z of [-0.35, 0.35]) for (const s2 of [-1, 1]) wheel(c, s2 * 0.36, z, 0.13); }
+  // 연기
+  const puffs = []; for (let i = 0; i < 6; i++) { const p = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false })); scene.add(p); puffs.push({ m: p, k: i / 6 }); }
+  return { RR, cx, cz, cars, chim, puffs };
+})();
+function updateTrain(t) {
+  const T = TRAIN, w = 0.16, base = t * w, gap = 1.75 / T.RR;
+  T.cars.forEach((c, i) => { const a = base - i * gap; c.position.set(T.cx + Math.cos(a) * T.RR, 0.06, T.cz + Math.sin(a) * T.RR); c.rotation.y = -a; });
+  const lo = T.cars[0], a0 = base, cpx = T.cx + Math.cos(a0) * T.RR + -Math.sin(a0) * 0.55, cpz = T.cz + Math.sin(a0) * T.RR + Math.cos(a0) * 0.55;
+  T.puffs.forEach(p => { const k = (t * 0.6 + p.k) % 1; p.m.position.set(cpx + Math.cos(a0) * k * 0.3, 1.25 + k * 1.6, cpz + Math.sin(a0) * k * 0.3); p.m.scale.setScalar(0.6 + k * 1.6); p.m.material.opacity = 0.55 * (1 - k); });
+}
 function updateBigTree(t) {
+  try { updateTrain(t); } catch (e) {}
+  try { updateTopper(t); } catch (e) {}
   try { updateSanta(t); } catch (e) {}
   { // 🎄 트리 근처에선 고개를 들어 올려다볼 수 있게 (꼭대기 별까지)
     const inT = nearBigTree() && !firstPerson && !deskView && !skyView;
@@ -5896,7 +5994,7 @@ function blocked(x, z) {
   else if (z < -11.7 && ((x > GCOR.x0 && x < GCOR.x1 && z > GAL.z1 - 0.5) || (x > GAL.x0 && x < GAL.x1 && z > GAL.z0 && z <= GAL.z1 + 0.3))) { /* 미술관 · 유리 복도 */ }
   else if (x > PARK.x0 && x < PARK.x1 && z > PARK.z0 && z < PARK.z1) { /* 🌳 보라매공원 */ }
   else if (x > 5.0 && x < 6.4 && z > 21.5 && z < 22.4) { /* 공원 유리문 */ }
-  else if (z <= -11.7 && ((x > -29 && x < -6.4 && z > -44) || (x > -33 && x < -0.5 && z <= -44 && z > -72))) { /* 🎄 크리스마스 광장 + ⛸️ 스케이트장 */ }
+  else if (z <= -11.7 && ((x > -34 && x < -6.4 && z > -44) || (x > -33 && x < -0.5 && z <= -44 && z > -72))) { /* 🎄 크리스마스 광장 + ⛸️ 스케이트장 */ }
   else if (x < -26.35 || x > 29.75 || z < -11.75 || z > 21.75) return true;
   for (const c of colliders) if (x > c[0] - R && x < c[1] + R && z > c[2] - R && z < c[3] + R) return true;
   return false;

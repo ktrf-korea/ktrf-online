@@ -229,8 +229,22 @@
   #arBtns button.on { background: #ffd43b; color: #222; } #arHint { margin: 0; font-size: 12px; opacity: .7; text-align: center; }
   body.arcadeOpen #joy, body.arcadeOpen #actions, body.arcadeOpen #homeBtn { display: none !important; }
   #parkHud { position: fixed; top: auto; bottom: 126px; left: 50%; transform: translateX(-50%); z-index: 8; display: none; gap: 6px; flex-wrap: wrap; justify-content: center; width: max-content; max-width: 96vw; }
-  #tcNear { position: fixed; bottom: 126px; left: 50%; transform: translateX(-50%); z-index: 8; display: none; border: 0; border-radius: 22px; padding: 11px 20px; font-size: 15px; font-weight: 900; background: #1f7a4a; color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer; }
-  #tcNear.show { display: block; } body.running #tcNear, body.menuOpen #tcNear, body.chatOpen #tcNear { display: none !important; }
+  #tcNear { position: fixed; bottom: 126px; left: 50%; transform: translateX(-50%); z-index: 8; display: none; gap: 8px; }
+  #tcNear button { border: 0; border-radius: 22px; padding: 11px 18px; font-size: 15px; font-weight: 900; background: #1f7a4a; color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer; white-space: nowrap; }
+  #tcNear button[data-n="find"] { background: #fff; color: #1f5f3a; }
+  #tcNear.show { display: flex; }
+  #tcFind { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(10,20,30,.45); }
+  #tcFind.show { display: flex; }
+  #tcFind .box { position: relative; width: min(92vw, 400px); max-height: 76vh; display: flex; flex-direction: column; background: #fffdf7; border-radius: 22px; padding: 22px 18px 14px; box-shadow: 0 20px 50px rgba(0,0,0,.3); border-top: 8px solid #1f7a4a; }
+  #tcFind .h { font-size: 20px; font-weight: 900; color: #1f5f3a; margin-bottom: 10px; }
+  #tcFind input { width: 100%; box-sizing: border-box; border: 2px solid #e5e7eb; border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 15px; }
+  #tcFind .mine { font-size: 12.5px; font-weight: 800; color: #6b7280; margin: 12px 2px 6px; }
+  #tcRes { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  #tcRes .it { text-align: left; border: 2px solid #f0e6ea; background: #fff; border-radius: 12px; padding: 9px 12px; cursor: pointer; font: inherit; }
+  #tcRes .it.ktrf { border-color: #dbe7ff; } #tcRes .it b { font-size: 12px; color: #6b7280; display: block; margin-bottom: 2px; }
+  #tcRes .it span { font-size: 14.5px; color: #1f2937; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  #tcRes .none { font-size: 13.5px; color: #9ca3af; text-align: center; padding: 18px 0; }
+  body.running #tcFind { display: none !important; } body.running #tcNear, body.menuOpen #tcNear, body.chatOpen #tcNear { display: none !important; }
   @media (max-width: 600px) { #tcNear { bottom: 222px; } }
   #tcWrite, #tcRead { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(10,20,30,.45); }
   #tcWrite.show, #tcRead.show { display: flex; }
@@ -466,7 +480,8 @@
   <div class="arStage"><canvas id="arCv" width="360" height="480"></canvas><div id="arMsg"></div></div>
   <div id="arBtns"></div><p id="arHint"></p></div></div>
 <div id="parkHud"><button data-sky="clouds">☁️ 하늘 보기</button><button data-sky="stars">🌌 별 보기</button><button data-w="clear" class="on">☀️ 맑음</button><button data-w="rain">🌧️ 비</button><button data-w="snow">❄️ 눈</button><button data-pic="spread">🧺 돗자리 펴기</button><button data-pic="lie" style="display:none">😴 눕기</button><button data-pic="fold" style="display:none">🧺 접기</button></div>
-<button id="tcNear">🔖 책갈피 꽂기</button>
+<div id="tcNear"><button data-n="write">🔖 책갈피 꽂기</button><button data-n="find">🔍 내 책갈피 찾기</button></div>
+<div id="tcFind"><div class="box"><button class="x" data-tc="close">✕</button><div class="h">🔍 책갈피 찾기</div><input id="tcQ" maxlength="20" placeholder="이름이나 적은 말로 찾아요"><div class="mine">🙋 내가 꽂은 책갈피</div><div id="tcRes"></div></div></div>
 <div id="tcWrite"><div class="box"><button class="x" data-tc="close">✕</button><div class="h">📚 마음 책갈피 꽂기</div><div class="s">10m 책 트리에 올해의 마음을 책갈피로 꽂아 주세요</div><div class="kind"><button data-k="me" class="on">💌 올해의 나에게</button><button data-k="ktrf">🏫 한국교과서연구재단에게</button></div><input id="tcName" maxlength="10" placeholder="이름 또는 별명 (안 쓰면 익명)"><textarea id="tcMsg" maxlength="80" rows="3" placeholder="올 한 해 나에게 하고 싶은 말을 적어 주세요"></textarea><div class="cnt"><span id="tcCnt">0</span>/80</div><button class="go" data-tc="send">🔖 트리에 책갈피 꽂기</button><div class="note">누구나 볼 수 있어요 · 개인정보나 나쁜 말은 적지 말아 주세요</div></div></div>
 <div id="tcRead"><div class="card"><button class="x" data-tc="close">✕</button><div class="k"></div><div class="m"></div><div class="n"></div></div></div><button id="runBtn">🏃 달리기</button><div id="runHud"></div>
 <div id="quizView"><div class="box"><div id="quizStep"></div><p id="quizQ"></p>
@@ -1854,7 +1869,7 @@ function tree(x, z) {
 }
 for (let x = -34; x <= 34; x += 3) { const tx = x + rand(-0.7, 0.7); if (tx > 7.2 && tx < 11.2) continue; tree(tx, -15.5 - rand(0, 3)); }   // 미술관 유리 복도 자리는 비움
 for (let z = 0; z <= 11; z += 3) tree(-27 - rand(0, 2), z + rand(-0.6, 0.6));   // 도서관 쪽(z 13~)은 비움
-for (let x = -24; x <= -9; x += 3.5) tree(x + rand(-0.6, 0.6), -4.5 - rand(0, 2));
+for (const x of [-24, -20.5]) tree(x + rand(-0.4, 0.4), -3.2 - rand(0, 1));   // 크리스마스 광장 자리는 비움
 
 /* ================= 햇살 & 반짝이 ================= */
 const beamTex = canvasTex(4, 128, (g) => {
@@ -2669,173 +2684,6 @@ setTimeout(() => {
 }, 0);
 
 
-/* ================= 🎄 크리스마스 광장 + 10m 마음 카드 트리 (로비 끝에서 바로 나가요) ================= */
-const BIGT = { x: -14.6, z: -5.8 };
-{ // 정보관 옆 문 밖 잔디 → 크리스마스 광장
-  // 광장 돌바닥 (둥근 판석 + 금색 테두리)
-  const pv = canvasTex(1024, 1024, (c, w, h) => {
-    c.fillStyle = '#d9d2c5'; c.fillRect(0, 0, w, h);
-    for (let r = 60; r < 512; r += 58) { c.strokeStyle = 'rgba(120,105,85,.35)'; c.lineWidth = 3; c.beginPath(); c.arc(512, 512, r, 0, Math.PI * 2); c.stroke();
-      const n = Math.round(r / 22); for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2; c.beginPath(); c.moveTo(512 + Math.cos(a) * r, 512 + Math.sin(a) * r); c.lineTo(512 + Math.cos(a) * (r + 58), 512 + Math.sin(a) * (r + 58)); c.stroke(); } }
-    for (let i = 0; i < 2500; i++) { c.fillStyle = `rgba(${90 + Math.random() * 60},${80 + Math.random() * 50},60,.08)`; c.fillRect(Math.random() * w, Math.random() * h, 3, 3); }
-    c.strokeStyle = '#c9a24a'; c.lineWidth = 16; c.beginPath(); c.arc(512, 512, 500, 0, Math.PI * 2); c.stroke();
-  });
-  const disk = new THREE.Mesh(new THREE.CircleGeometry(4.9, 64), new THREE.MeshStandardMaterial({ map: pv, roughness: 0.85 }));
-  disk.rotation.x = -Math.PI / 2; disk.position.set(BIGT.x, 0.025, BIGT.z); disk.receiveShadow = true; scene.add(disk);
-  // 문 → 광장 길
-  const path = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.8), new THREE.MeshStandardMaterial({ map: pv, roughness: 0.85 })); path.rotation.x = -Math.PI / 2; path.position.set(-7.9, 0.02, -1.1); scene.add(path);
-  // 문틀 (어두운 돌) + 문 위 간판
-  const ds = M(0x3b3430, { roughness: 0.3 });
-  box(0.3, 3, 0.3, ds, -6, 1.5, -2.0); box(0.3, 3, 0.3, ds, -6, 1.5, -0.2); box(0.3, 0.5, 2.1, ds, -6, 2.75, -1.1);
-  const dsg = canvasTex(512, 128, (c, w, h) => { c.fillStyle = '#1f5f3a'; c.fillRect(0, 0, w, h); c.strokeStyle = '#e8c27a'; c.lineWidth = 8; c.strokeRect(6, 6, w - 12, h - 12);
-    c.fillStyle = '#fff'; c.font = `900 50px ${FONT}`; c.textAlign = 'center'; c.fillText('🎄 크리스마스 광장', w / 2, 82); });
-  for (const sx of [-1, 1]) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.42), new THREE.MeshBasicMaterial({ map: dsg, toneMapped: false })); sg.position.set(-6 + sx * 0.17, 2.75, -1.1); sg.rotation.y = sx * Math.PI / 2; scene.add(sg); }
-  // 광장 네 귀퉁이 랜턴 가로등
-  for (const [px, pz] of [[BIGT.x + 3.9, BIGT.z + 3.3], [BIGT.x - 3.9, BIGT.z + 3.3], [BIGT.x - 3.9, BIGT.z - 3.6], [BIGT.x + 3.9, BIGT.z - 3.6]]) {
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.8, 8), M(0x2b2b2e, { metalness: 0.6, roughness: 0.4 })); pole.position.set(px, 1.4, pz); scene.add(pole);
-    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.38, 0.3), new THREE.MeshBasicMaterial({ color: 0xfff1c2, toneMapped: false })); lamp.position.set(px, 2.95, pz); scene.add(lamp);
-    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.2, 4), M(0x2b2b2e)); cap.position.set(px, 3.24, pz); cap.rotation.y = Math.PI / 4; scene.add(cap);
-    const bow = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.035, 6, 12), M(0xd93a3a)); bow.position.set(px, 2.55, pz + 0.08); scene.add(bow);
-    colliders.push([px - 0.15, px + 0.15, pz - 0.15, pz + 0.15]); }
-}
-const bigTree = new THREE.Group(); bigTree.position.set(BIGT.x, 0, BIGT.z); scene.add(bigTree);
-const bigLights = [], tcMeshes = new Map();
-const bigR = y => Math.max(0.35, 3.1 * (1 - (y - 0.6) / 9.6));   // 높이 y에서 책 트리 반지름
-{
-  // 받침: 낮은 원형 단 + 금색 테두리
-  const plant = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.5, 0.3, 40), M(0x6b4a33, { roughness: 0.7 })); plant.position.y = 0.15; bigTree.add(plant);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(3.42, 0.06, 8, 48), M(0xe8c27a, { metalness: 0.5, roughness: 0.4 })); rim.rotation.x = Math.PI / 2; rim.position.y = 0.3; bigTree.add(rim);
-  // 속 기둥 (책 사이 빈틈이 안 보이게)
-  const core = new THREE.Mesh(new THREE.ConeGeometry(2.9, 9.6, 24), M(0xf3ead8, { roughness: 0.9 })); core.position.y = 0.3 + 4.8; core.userData.dept = 'bigTree'; core.userData.far = true; bigTree.add(core); signMeshes.push(core);
-  // 📚 책을 빙글빙글 돌려 쌓기
-  const BOOKC = [0xc0392b, 0x2e86c1, 0x27ae60, 0xf1c40f, 0x8e44ad, 0xe67e22, 0x16a085, 0xd35400, 0x34495e, 0xe84393, 0x1f5f3a, 0x7f5539, 0xf4f1e8, 0x5d6d7e];
-  const books = []; let y = 0.3, ring = 0;
-  while (y < 9.7) {
-    const T = 0.2 + ((ring * 7) % 5) * 0.025, r = bigR(y + T / 2), D = Math.min(1.0, r * 0.75 + 0.2);
-    const circ = Math.PI * 2 * Math.max(r - D * 0.35, 0.2); let n = Math.max(3, Math.round(circ / 1.05));
-    const off = ring * 0.47;
-    for (let k = 0; k < n; k++) { const a = off + k / n * Math.PI * 2, L = Math.min(circ / n * 0.97, 1.35);
-      books.push({ a, r: r - D / 2, y: y + T / 2, L, T, D, c: BOOKC[(ring * 5 + k * 3) % BOOKC.length], tw: ((ring * 13 + k * 7) % 9 - 4) * 0.02 }); }
-    y += T; ring++;
-  }
-  const bookGeo = new THREE.BoxGeometry(1, 1, 1);
-  const bookMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65 });
-  const bim = new THREE.InstancedMesh(bookGeo, bookMat, books.length); bim.castShadow = true;
-  const pageMat = new THREE.MeshStandardMaterial({ color: 0xfbf6e9, roughness: 0.9 });
-  const pim = new THREE.InstancedMesh(bookGeo, pageMat, books.length);   // 책 바깥쪽 종이 단면
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
-  books.forEach((b, i) => {
-    q.setFromAxisAngle(up, -b.a + b.tw);
-    m4.compose(new THREE.Vector3(Math.cos(b.a) * b.r, b.y, Math.sin(b.a) * b.r), q, new THREE.Vector3(b.D, b.T * 0.98, b.L)); bim.setMatrixAt(i, m4);
-    try { bim.setColorAt(i, col.setHex(b.c)); } catch (e) {}
-    m4.compose(new THREE.Vector3(Math.cos(b.a) * (b.r + 0.02), b.y, Math.sin(b.a) * (b.r + 0.02)), q, new THREE.Vector3(b.D * 0.97, b.T * 0.7, b.L * 0.93)); pim.setMatrixAt(i, m4);
-  });
-  try { bim.instanceColor.needsUpdate = true; } catch (e) {}
-  bim.userData.dept = 'bigTree'; bim.userData.far = true; bigTree.add(pim); bigTree.add(bim); signMeshes.push(bim);
-  // ⭐ 꼭대기: 펼친 책 별
-  const top = new THREE.Group(); top.position.set(0, 10.35, 0); bigTree.add(top); bigTree.userData.star = top;
-  const gold = new THREE.MeshStandardMaterial({ color: 0xffd54a, emissive: 0xffb300, emissiveIntensity: 0.8, metalness: 0.4, roughness: 0.3 });
-  const page = new THREE.MeshStandardMaterial({ color: 0xfffdf3, emissive: 0xfff3c4, emissiveIntensity: 0.5, side: THREE.DoubleSide });
-  for (const sd of [-1, 1]) { const cv = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.04, 1.2), gold); cv.position.set(sd * 0.42, 0, 0); cv.rotation.z = sd * 0.42; top.add(cv);
-    for (let k = 0; k < 3; k++) { const pg = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 1.1), page); pg.position.set(sd * (0.38 - k * 0.04), 0.05 + k * 0.03, 0); pg.rotation.set(-Math.PI / 2, 0, 0); pg.rotation.order = 'ZXY'; pg.rotation.z = sd * (0.45 + k * 0.15); top.add(pg); } }
-  const glow = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), new THREE.MeshBasicMaterial({ color: 0xfff1a8, toneMapped: false })); glow.position.y = 0.35; top.add(glow);
-  // 반짝이 전구 줄 (나선)
-  for (let i = 0; i < 120; i++) { const yy = 0.8 + i / 120 * 9.0, a = i * 0.62, r = bigR(yy) + 0.07;
-    const l = new THREE.Mesh(new THREE.SphereGeometry(0.065, 6, 5), new THREE.MeshBasicMaterial({ color: [0xfff1a8, 0xffd0a0, 0xfff8e0][i % 3], toneMapped: false })); l.position.set(Math.cos(a) * r, yy, Math.sin(a) * r); bigTree.add(l); bigLights.push(l); }
-  colliders.push([BIGT.x - 3.2, BIGT.x + 3.2, BIGT.z - 3.2, BIGT.z + 3.2]);
-  label('📚 마음 책갈피 트리', BIGT.x, 11.7, BIGT.z, 3.4);
-}
-function updateBigTree(t) {
-  const near = mode === 'walk' && Math.hypot(player.position.x - BIGT.x, player.position.z - BIGT.z) < 7.5; $('tcNear').classList.toggle('show', near);
-  bigTree.userData.star.rotation.y = t * 0.6; bigTree.userData.star.position.y = 10.35 + Math.sin(t * 1.5) * 0.08;
-  for (let i = 0; i < bigLights.length; i++) bigLights[i].visible = Math.sin(t * 2.4 + i * 1.7) > -0.35;
-}
-/* 카드 저장: Supabase tree_cards 표 (없으면 내 화면에만 저장) */
-const TC = { kind: 'me', list: [], remote: false, loaded: false };
-const TC_BAD = /씨발|시발|ㅅㅂ|병신|ㅂㅅ|좆|존나|개새|새끼|fuck|shit|미친놈|미친년|지랄|닥쳐/i;
-async function tcSB() {
-  if (typeof sb !== 'undefined' && sb) return sb;
-  const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-  sb = createClient(SUPABASE_URL, SUPABASE_KEYS[1], { realtime: { params: { eventsPerSecond: 20 } } }); return sb;
-}
-function tcLocal() { try { return JSON.parse(localStorage.getItem('ktrfTreeCards') || '[]'); } catch (e) { return []; } }
-async function tcLoad() {
-  let rows = [];
-  try { const c = await tcSB(); const { data, error } = await c.from('tree_cards').select('id,kind,name,msg,created_at').order('id', { ascending: false }).limit(300);
-    if (error) throw error; rows = data || []; TC.remote = true; } catch (e) { TC.remote = false; }
-  const seen = new Set(rows.map(r => String(r.id)));
-  for (const r of tcLocal()) if (!seen.has(String(r.id))) rows.push(r);
-  TC.list = rows; TC.loaded = true; rows.forEach(tcHang);
-}
-function tcPos(id) {
-  const h = hashOf(String(id)), u = (h % 997) / 997, v = ((h >>> 10) % 991) / 991;
-  const y = 1.0 + Math.pow(u, 0.85) * 7.6, a = v * Math.PI * 2, r = bigR(y) + 0.06;
-  return { x: Math.cos(a) * r, y, z: Math.sin(a) * r, a };
-}
-function tcHang(row) {
-  const id = String(row.id); if (tcMeshes.has(id)) return;
-  const me = row.kind !== 'ktrf';
-  const tx = canvasTex(120, 330, (c, w, h) => {   // 🔖 책갈피 모양 (아래가 V자로 파임)
-    c.clearRect(0, 0, w, h);
-    c.fillStyle = me ? '#ffdce8' : '#dbe9ff'; c.beginPath(); c.moveTo(8, 36); c.lineTo(w - 8, 36); c.lineTo(w - 8, h - 8); c.lineTo(w / 2, h - 48); c.lineTo(8, h - 8); c.closePath(); c.fill();
-    c.strokeStyle = me ? '#e8467c' : '#2a6cff'; c.lineWidth = 5; c.stroke();
-    c.fillStyle = '#fff'; c.beginPath(); c.arc(w / 2, 58, 9, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#c9a24a'; c.lineWidth = 3; c.stroke();
-    c.strokeStyle = '#c9a24a'; c.lineWidth = 4; c.beginPath(); c.moveTo(w / 2, 49); c.quadraticCurveTo(w / 2 - 14, 22, w / 2 - 6, 2); c.stroke();   // 술
-    c.textAlign = 'center'; c.font = `34px ${FONT}`; c.fillText(me ? '💌' : '🏫', w / 2, 110);
-    c.fillStyle = '#374151'; c.font = `800 19px ${FONT}`; const t = (row.msg || '').replace(/\s+/g, '');
-    for (let k = 0; k < 4; k++) { const part = t.slice(k * 4, k * 4 + 4); if (!part) break; c.fillText(part + (k === 3 && t.length > 16 ? '…' : ''), w / 2, 150 + k * 26); }
-    c.fillStyle = '#6b7280'; c.font = `700 15px ${FONT}`; c.fillText((row.name || '익명').slice(0, 5), w / 2, h - 66);
-  });
-  const p = tcPos(id);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.72), new THREE.MeshBasicMaterial({ map: tx, transparent: true, side: THREE.DoubleSide, alphaTest: 0.1 }));
-  m.position.set(p.x, p.y, p.z); m.rotation.y = Math.PI / 2 - p.a; m.rotation.z = (hashOf(id) % 24 - 12) / 100;
-  m.userData.dept = 'tcard:' + id; m.userData.far = true; m.userData.base = [p.x, p.y, p.z, p.a]; bigTree.add(m); signMeshes.push(m); tcMeshes.set(id, m);
-}
-function tcOpenWrite() {
-  if (document.body.classList.contains('running')) return;
-  $('tcWrite').classList.add('show'); if (!$('tcName').value && typeof myBaseName !== 'undefined' && myBaseName) $('tcName').value = myBaseName.slice(0, 10);
-  setTimeout(() => $('tcMsg').focus(), 50);
-}
-function tcRead(id) {
-  const r = TC.list.find(x => String(x.id) === id); if (!r) return;
-  const mm = tcMeshes.get(id); if (mm && mm.userData.base) { const [bx, by, bz, ba] = mm.userData.base; let k = 0;
-    const iv = setInterval(() => { k++; const e = Math.sin(Math.min(k / 12, 1) * Math.PI) * 0.35; mm.position.set(bx + Math.cos(ba) * e, by + e * 0.6, bz + Math.sin(ba) * e); if (k >= 12) clearInterval(iv); }, 30); }
-  const el = $('tcRead'), card = el.querySelector('.card'); card.className = 'card ' + (r.kind === 'ktrf' ? 'ktrf' : 'me');
-  card.querySelector('.k').textContent = r.kind === 'ktrf' ? '🏫 한국교과서연구재단에게' : '💌 올해의 나에게';
-  card.querySelector('.m').textContent = r.msg; card.querySelector('.n').textContent = '- ' + (r.name || '익명');
-  el.classList.add('show');
-}
-async function tcSend() {
-  const msg = $('tcMsg').value.trim(), name = $('tcName').value.trim().slice(0, 10);
-  if (!msg) { toast('✏️ 책갈피에 하고 싶은 말을 적어 주세요'); return; }
-  if (TC_BAD.test(msg + name)) { toast('🙅 고운 말로 다시 적어 주세요'); return; }
-  const last = +localStorage.getItem('ktrfTreeLast') || 0; if (Date.now() - last < 20000) { toast('⏳ 잠시 후에 다시 달 수 있어요'); return; }
-  const row = { kind: TC.kind, name: name || '익명', msg: msg.slice(0, 80) };
-  let saved = null;
-  try { const c = await tcSB(); const { data, error } = await c.from('tree_cards').insert(row).select('id,kind,name,msg,created_at').single(); if (error) throw error; saved = data; } catch (e) {}
-  if (!saved) { saved = { ...row, id: 'L' + Date.now() }; const L = tcLocal(); L.push(saved); try { localStorage.setItem('ktrfTreeCards', JSON.stringify(L.slice(-30))); } catch (e) {} }
-  localStorage.setItem('ktrfTreeLast', Date.now());
-  TC.list.unshift(saved); tcHang(saved);
-  $('tcMsg').value = ''; $('tcCnt').textContent = '0'; $('tcWrite').classList.remove('show');
-  toast(String(saved.id).startsWith('L') ? '🔖 책갈피를 꽂았어요 (지금은 내 화면에만 보여요)' : '🔖 트리에 책갈피를 꽂았어요! 다른 사람도 볼 수 있어요');
-  const m = tcMeshes.get(String(saved.id)); if (m) { const s0 = m.scale.x; m.scale.setScalar(2.2); let k = 0; const iv = setInterval(() => { k++; m.scale.setScalar(2.2 - 1.2 * Math.min(k / 15, 1)); if (k >= 15) clearInterval(iv); }, 33); }
-}
-setTimeout(() => {
-  $('tcNear').addEventListener('click', tcOpenWrite);
-  $('tcWrite').addEventListener('click', e => {
-    const k = e.target.closest('button[data-k]');
-    if (k) { TC.kind = k.dataset.k; $('tcWrite').querySelectorAll('[data-k]').forEach(b => b.classList.toggle('on', b === k));
-      $('tcMsg').placeholder = TC.kind === 'me' ? '올 한 해 나에게 하고 싶은 말을 적어 주세요' : '한국교과서연구재단에 하고 싶은 말을 적어 주세요'; return; }
-    const b = e.target.closest('button[data-tc]'); if (b && b.dataset.tc === 'send') tcSend();
-    if ((b && b.dataset.tc === 'close') || e.target.id === 'tcWrite') $('tcWrite').classList.remove('show');
-  });
-  $('tcRead').addEventListener('click', () => $('tcRead').classList.remove('show'));
-  $('tcMsg').addEventListener('input', () => { $('tcCnt').textContent = $('tcMsg').value.length; });
-  ['tcMsg', 'tcName'].forEach(id => $(id).addEventListener('keydown', e => e.stopPropagation()));
-  setTimeout(() => tcLoad(), 2500);
-  setInterval(() => { if (TC.remote && Math.hypot(player.position.x - BIGT.x, player.position.z - BIGT.z) < 14 && !document.hidden) tcLoad(); }, 45000);
-}, 0);
-
 /* ---------- 🏃 트랙 달리기: 트랙 근처에서 [달리기]를 누르면 트랙만 따라 달려요 ---------- */
 const RUN = { on: false, s: 0, s0: 0, lane: TRACK.r0 + 1.2, dist: 0, t0: 0, lapT0: 0, lap: 0, best: 0, ui: 0 };
 try { RUN.best = +localStorage.getItem('ktrfRunBest') || 0; } catch (e) {}
@@ -3385,6 +3233,203 @@ label('화장실(여)', 14.25, 3.3, 14.8, 3.4);
     im.instanceMatrix.needsUpdate = true;
   }
 }
+
+
+/* ================= 🎄 크리스마스 광장 + 10m 마음 카드 트리 (로비 끝에서 바로 나가요) ================= */
+const BIGT = { x: -15.2, z: -9.8 };
+{ // 정보관 옆 문 밖 잔디 → 크리스마스 광장
+  // 광장 돌바닥 (둥근 판석 + 금색 테두리)
+  const pv = canvasTex(1024, 1024, (c, w, h) => {
+    c.fillStyle = '#d9d2c5'; c.fillRect(0, 0, w, h);
+    for (let r = 60; r < 512; r += 58) { c.strokeStyle = 'rgba(120,105,85,.35)'; c.lineWidth = 3; c.beginPath(); c.arc(512, 512, r, 0, Math.PI * 2); c.stroke();
+      const n = Math.round(r / 22); for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2; c.beginPath(); c.moveTo(512 + Math.cos(a) * r, 512 + Math.sin(a) * r); c.lineTo(512 + Math.cos(a) * (r + 58), 512 + Math.sin(a) * (r + 58)); c.stroke(); } }
+    for (let i = 0; i < 2500; i++) { c.fillStyle = `rgba(${90 + Math.random() * 60},${80 + Math.random() * 50},60,.08)`; c.fillRect(Math.random() * w, Math.random() * h, 3, 3); }
+    c.strokeStyle = '#c9a24a'; c.lineWidth = 16; c.beginPath(); c.arc(512, 512, 500, 0, Math.PI * 2); c.stroke();
+  });
+  const disk = new THREE.Mesh(new THREE.CircleGeometry(4.9, 64), new THREE.MeshStandardMaterial({ map: pv, roughness: 0.85 }));
+  disk.rotation.x = -Math.PI / 2; disk.position.set(BIGT.x, 0.025, BIGT.z); disk.receiveShadow = true; scene.add(disk);
+  // 문 → 광장 길
+  const path = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.8), new THREE.MeshStandardMaterial({ map: pv, roughness: 0.85 })); path.rotation.x = -Math.PI / 2; path.position.set(-7.9, 0.02, -1.1); scene.add(path);
+  { const ax = -9.6, az = -1.6, bx = BIGT.x + 3.4, bz = BIGT.z + 3.4, len = Math.hypot(bx - ax, bz - az);
+    const p2 = new THREE.Mesh(new THREE.PlaneGeometry(1.8, len), new THREE.MeshStandardMaterial({ map: pv, roughness: 0.85 })); p2.rotation.order = 'YXZ'; p2.rotation.set(-Math.PI / 2, Math.atan2(bx - ax, bz - az), 0); p2.position.set((ax + bx) / 2, 0.021, (az + bz) / 2); scene.add(p2); }
+  // 문틀 (어두운 돌) + 문 위 간판
+  const ds = M(0x3b3430, { roughness: 0.3 });
+  box(0.3, 3, 0.3, ds, -6, 1.5, -2.0); box(0.3, 3, 0.3, ds, -6, 1.5, -0.2); box(0.3, 0.5, 2.1, ds, -6, 2.75, -1.1);
+  const dsg = canvasTex(512, 128, (c, w, h) => { c.fillStyle = '#1f5f3a'; c.fillRect(0, 0, w, h); c.strokeStyle = '#e8c27a'; c.lineWidth = 8; c.strokeRect(6, 6, w - 12, h - 12);
+    c.fillStyle = '#fff'; c.font = `900 50px ${FONT}`; c.textAlign = 'center'; c.fillText('🎄 크리스마스 광장', w / 2, 82); });
+  for (const sx of [-1, 1]) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.42), new THREE.MeshBasicMaterial({ map: dsg, toneMapped: false })); sg.position.set(-6 + sx * 0.17, 2.75, -1.1); sg.rotation.y = sx * Math.PI / 2; scene.add(sg); }
+  // 광장 네 귀퉁이 랜턴 가로등
+  for (const [px, pz] of [[BIGT.x + 3.9, BIGT.z + 3.3], [BIGT.x - 3.9, BIGT.z + 3.3], [BIGT.x - 3.9, BIGT.z - 3.6], [BIGT.x + 3.9, BIGT.z - 3.6]]) {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.8, 8), M(0x2b2b2e, { metalness: 0.6, roughness: 0.4 })); pole.position.set(px, 1.4, pz); scene.add(pole);
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.38, 0.3), new THREE.MeshBasicMaterial({ color: 0xfff1c2, toneMapped: false })); lamp.position.set(px, 2.95, pz); scene.add(lamp);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.2, 4), M(0x2b2b2e)); cap.position.set(px, 3.24, pz); cap.rotation.y = Math.PI / 4; scene.add(cap);
+    const bow = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.035, 6, 12), M(0xd93a3a)); bow.position.set(px, 2.55, pz + 0.08); scene.add(bow);
+    colliders.push([px - 0.15, px + 0.15, pz - 0.15, pz + 0.15]); }
+}
+const bigTree = new THREE.Group(); bigTree.position.set(BIGT.x, 0, BIGT.z); scene.add(bigTree);
+const bigLights = [], tcMeshes = new Map();
+const bigR = y => Math.max(0.35, 3.1 * (1 - (y - 0.6) / 9.6));   // 높이 y에서 책 트리 반지름
+{
+  // 받침: 낮은 원형 단 + 금색 테두리
+  const plant = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.5, 0.3, 40), M(0x6b4a33, { roughness: 0.7 })); plant.position.y = 0.15; bigTree.add(plant);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(3.42, 0.06, 8, 48), M(0xe8c27a, { metalness: 0.5, roughness: 0.4 })); rim.rotation.x = Math.PI / 2; rim.position.y = 0.3; bigTree.add(rim);
+  // 속 기둥 (책 사이 빈틈이 안 보이게)
+  const core = new THREE.Mesh(new THREE.ConeGeometry(2.9, 9.6, 24), M(0xf3ead8, { roughness: 0.9 })); core.position.y = 0.3 + 4.8; core.userData.dept = 'bigTree'; core.userData.far = true; bigTree.add(core); signMeshes.push(core);
+  // 📚 책을 빙글빙글 돌려 쌓기
+  const BOOKC = [0xc0392b, 0x2e86c1, 0x27ae60, 0xf1c40f, 0x8e44ad, 0xe67e22, 0x16a085, 0xd35400, 0x34495e, 0xe84393, 0x1f5f3a, 0x7f5539, 0xf4f1e8, 0x5d6d7e];
+  const books = []; let y = 0.3, ring = 0;
+  while (y < 9.7) {
+    const T = 0.2 + ((ring * 7) % 5) * 0.025, r = bigR(y + T / 2), D = Math.min(1.0, r * 0.75 + 0.2);
+    const circ = Math.PI * 2 * Math.max(r - D * 0.35, 0.2); let n = Math.max(3, Math.round(circ / 1.05));
+    const off = ring * 0.47;
+    for (let k = 0; k < n; k++) { const a = off + k / n * Math.PI * 2, L = Math.min(circ / n * 0.97, 1.35);
+      books.push({ a, r: r - D / 2, y: y + T / 2, L, T, D, c: BOOKC[(ring * 5 + k * 3) % BOOKC.length], tw: ((ring * 13 + k * 7) % 9 - 4) * 0.02 }); }
+    y += T; ring++;
+  }
+  const bookGeo = new THREE.BoxGeometry(1, 1, 1);
+  const bookMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65 });
+  const bim = new THREE.InstancedMesh(bookGeo, bookMat, books.length); bim.castShadow = true;
+  const pageMat = new THREE.MeshStandardMaterial({ color: 0xfbf6e9, roughness: 0.9 });
+  const pim = new THREE.InstancedMesh(bookGeo, pageMat, books.length);   // 책 바깥쪽 종이 단면
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
+  books.forEach((b, i) => {
+    q.setFromAxisAngle(up, -b.a + b.tw);
+    m4.compose(new THREE.Vector3(Math.cos(b.a) * b.r, b.y, Math.sin(b.a) * b.r), q, new THREE.Vector3(b.D, b.T * 0.98, b.L)); bim.setMatrixAt(i, m4);
+    try { bim.setColorAt(i, col.setHex(b.c)); } catch (e) {}
+    m4.compose(new THREE.Vector3(Math.cos(b.a) * (b.r + 0.02), b.y, Math.sin(b.a) * (b.r + 0.02)), q, new THREE.Vector3(b.D * 0.97, b.T * 0.7, b.L * 0.93)); pim.setMatrixAt(i, m4);
+  });
+  try { bim.instanceColor.needsUpdate = true; } catch (e) {}
+  bim.userData.dept = 'bigTree'; bim.userData.far = true; bigTree.add(pim); bigTree.add(bim); signMeshes.push(bim);
+  // ⭐ 꼭대기: 펼친 책 별
+  const top = new THREE.Group(); top.position.set(0, 10.35, 0); bigTree.add(top); bigTree.userData.star = top;
+  const gold = new THREE.MeshStandardMaterial({ color: 0xffd54a, emissive: 0xffb300, emissiveIntensity: 0.8, metalness: 0.4, roughness: 0.3 });
+  const page = new THREE.MeshStandardMaterial({ color: 0xfffdf3, emissive: 0xfff3c4, emissiveIntensity: 0.5, side: THREE.DoubleSide });
+  for (const sd of [-1, 1]) { const cv = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.04, 1.2), gold); cv.position.set(sd * 0.42, 0, 0); cv.rotation.z = sd * 0.42; top.add(cv);
+    for (let k = 0; k < 3; k++) { const pg = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 1.1), page); pg.position.set(sd * (0.38 - k * 0.04), 0.05 + k * 0.03, 0); pg.rotation.set(-Math.PI / 2, 0, 0); pg.rotation.order = 'ZXY'; pg.rotation.z = sd * (0.45 + k * 0.15); top.add(pg); } }
+  const glow = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), new THREE.MeshBasicMaterial({ color: 0xfff1a8, toneMapped: false })); glow.position.y = 0.35; top.add(glow);
+  // 반짝이 전구 줄 (나선)
+  for (let i = 0; i < 120; i++) { const yy = 0.8 + i / 120 * 9.0, a = i * 0.62, r = bigR(yy) + 0.07;
+    const l = new THREE.Mesh(new THREE.SphereGeometry(0.065, 6, 5), new THREE.MeshBasicMaterial({ color: [0xfff1a8, 0xffd0a0, 0xfff8e0][i % 3], toneMapped: false })); l.position.set(Math.cos(a) * r, yy, Math.sin(a) * r); bigTree.add(l); bigLights.push(l); }
+  colliders.push([BIGT.x - 3.2, BIGT.x + 3.2, BIGT.z - 3.2, BIGT.z + 3.2]);
+  label('📚 마음 책갈피 트리', BIGT.x, 11.7, BIGT.z, 3.4);
+}
+function updateBigTree(t) {
+  if (tcGlow && tcGlow.visible) { const k = (performance.now() - tcGlow.userData.t0) / 1000; tcGlow.material.opacity = 0.5 + 0.5 * Math.sin(k * 6); if (k > 8) tcGlow.visible = false; }
+  const near = mode === 'walk' && Math.hypot(player.position.x - BIGT.x, player.position.z - BIGT.z) < 7.5; $('tcNear').classList.toggle('show', near);
+  bigTree.userData.star.rotation.y = t * 0.6; bigTree.userData.star.position.y = 10.35 + Math.sin(t * 1.5) * 0.08;
+  for (let i = 0; i < bigLights.length; i++) bigLights[i].visible = Math.sin(t * 2.4 + i * 1.7) > -0.35;
+}
+/* 카드 저장: Supabase tree_cards 표 (없으면 내 화면에만 저장) */
+const TC = { kind: 'me', list: [], remote: false, loaded: false };
+const TC_BAD = /씨발|시발|ㅅㅂ|병신|ㅂㅅ|좆|존나|개새|새끼|fuck|shit|미친놈|미친년|지랄|닥쳐/i;
+async function tcSB() {
+  if (typeof sb !== 'undefined' && sb) return sb;
+  const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  sb = createClient(SUPABASE_URL, SUPABASE_KEYS[1], { realtime: { params: { eventsPerSecond: 20 } } }); return sb;
+}
+function tcLocal() { try { return JSON.parse(localStorage.getItem('ktrfTreeCards') || '[]'); } catch (e) { return []; } }
+async function tcLoad() {
+  let rows = [];
+  try { const c = await tcSB(); const { data, error } = await c.from('tree_cards').select('id,kind,name,msg,created_at').order('id', { ascending: false }).limit(300);
+    if (error) throw error; rows = data || []; TC.remote = true; } catch (e) { TC.remote = false; }
+  const seen = new Set(rows.map(r => String(r.id)));
+  for (const r of tcLocal()) if (!seen.has(String(r.id))) rows.push(r);
+  TC.list = rows; TC.loaded = true; rows.forEach(tcHang);
+}
+function tcPos(id) {
+  const h = hashOf(String(id)), u = (h % 997) / 997, v = ((h >>> 10) % 991) / 991;
+  const y = 1.0 + Math.pow(u, 0.85) * 7.6, a = v * Math.PI * 2, r = bigR(y) + 0.06;
+  return { x: Math.cos(a) * r, y, z: Math.sin(a) * r, a };
+}
+function tcHang(row) {
+  const id = String(row.id); if (tcMeshes.has(id)) return;
+  const me = row.kind !== 'ktrf';
+  const tx = canvasTex(120, 330, (c, w, h) => {   // 🔖 책갈피 모양 (아래가 V자로 파임)
+    c.clearRect(0, 0, w, h);
+    c.fillStyle = me ? '#ffdce8' : '#dbe9ff'; c.beginPath(); c.moveTo(8, 36); c.lineTo(w - 8, 36); c.lineTo(w - 8, h - 8); c.lineTo(w / 2, h - 48); c.lineTo(8, h - 8); c.closePath(); c.fill();
+    c.strokeStyle = me ? '#e8467c' : '#2a6cff'; c.lineWidth = 5; c.stroke();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(w / 2, 58, 9, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#c9a24a'; c.lineWidth = 3; c.stroke();
+    c.strokeStyle = '#c9a24a'; c.lineWidth = 4; c.beginPath(); c.moveTo(w / 2, 49); c.quadraticCurveTo(w / 2 - 14, 22, w / 2 - 6, 2); c.stroke();   // 술
+    c.textAlign = 'center'; c.font = `34px ${FONT}`; c.fillText(me ? '💌' : '🏫', w / 2, 110);
+    c.fillStyle = '#374151'; c.font = `800 19px ${FONT}`; const t = (row.msg || '').replace(/\s+/g, '');
+    for (let k = 0; k < 4; k++) { const part = t.slice(k * 4, k * 4 + 4); if (!part) break; c.fillText(part + (k === 3 && t.length > 16 ? '…' : ''), w / 2, 150 + k * 26); }
+    c.fillStyle = '#6b7280'; c.font = `700 15px ${FONT}`; c.fillText((row.name || '익명').slice(0, 5), w / 2, h - 66);
+  });
+  const p = tcPos(id);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.72), new THREE.MeshBasicMaterial({ map: tx, transparent: true, side: THREE.DoubleSide, alphaTest: 0.1 }));
+  m.position.set(p.x, p.y, p.z); m.rotation.y = Math.PI / 2 - p.a; m.rotation.z = (hashOf(id) % 24 - 12) / 100;
+  m.userData.dept = 'tcard:' + id; m.userData.far = true; m.userData.base = [p.x, p.y, p.z, p.a]; bigTree.add(m); signMeshes.push(m); tcMeshes.set(id, m);
+}
+function tcMine() { try { return JSON.parse(localStorage.getItem('ktrfMyMarks') || '[]'); } catch (e) { return []; } }
+function tcOpenFind() { $('tcQ').value = ''; tcSearch(); $('tcFind').classList.add('show'); setTimeout(() => $('tcQ').focus(), 50); }
+function tcSearch() {
+  const q = $('tcQ').value.trim().toLowerCase(), mine = new Set(tcMine());
+  let rows = q ? TC.list.filter(r => ((r.name || '') + ' ' + (r.msg || '')).toLowerCase().includes(q)) : TC.list.filter(r => mine.has(String(r.id)));
+  $('tcFind').querySelector('.mine').textContent = q ? `🔍 "${$('tcQ').value.trim()}" 찾은 책갈피 ${rows.length}개` : `🙋 내가 꽂은 책갈피 ${rows.length}개`;
+  const box = $('tcRes'); box.innerHTML = '';
+  if (!rows.length) { box.innerHTML = `<div class="none">${q ? '찾는 책갈피가 없어요' : '아직 꽂은 책갈피가 없어요'}</div>`; return; }
+  for (const r of rows.slice(0, 60)) { const b = document.createElement('button'); b.className = 'it ' + (r.kind === 'ktrf' ? 'ktrf' : 'me'); b.dataset.id = r.id;
+    const h = document.createElement('b'); h.textContent = (r.kind === 'ktrf' ? '🏫 재단에게' : '💌 나에게') + ' · ' + (r.name || '익명');
+    const t = document.createElement('span'); t.textContent = r.msg; b.append(h, t); box.appendChild(b); }
+}
+let tcGlow = null;
+function tcShow(id) {   // 트리에서 그 책갈피 찾아 반짝 + 읽기
+  const m = tcMeshes.get(String(id)); if (!m) return;
+  if (!tcGlow) { tcGlow = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.55, 32), new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, side: THREE.DoubleSide, toneMapped: false })); bigTree.add(tcGlow); }
+  tcGlow.position.set(m.position.x, m.position.y, m.position.z); tcGlow.rotation.set(m.rotation.x, m.rotation.y, m.rotation.z); tcGlow.visible = true; tcGlow.userData.t0 = performance.now();
+  try { const w = new THREE.Vector3(); m.getWorldPosition(w); const d = new THREE.Vector3(w.x - BIGT.x, 0, w.z - BIGT.z).normalize();
+    if (typeof controls !== 'undefined') { controls.target.set(w.x, w.y, w.z); camera.position.set(w.x + d.x * 5.5, w.y + 1.6, w.z + d.z * 5.5); controls.update && controls.update(); } } catch (e) {}
+  setTimeout(() => tcRead(String(id)), 450);
+}
+function tcOpenWrite() {
+  if (document.body.classList.contains('running')) return;
+  $('tcWrite').classList.add('show'); if (!$('tcName').value && typeof myBaseName !== 'undefined' && myBaseName) $('tcName').value = myBaseName.slice(0, 10);
+  setTimeout(() => $('tcMsg').focus(), 50);
+}
+function tcRead(id) {
+  const r = TC.list.find(x => String(x.id) === id); if (!r) return;
+  const mm = tcMeshes.get(id); if (mm && mm.userData.base) { const [bx, by, bz, ba] = mm.userData.base; let k = 0;
+    const iv = setInterval(() => { k++; const e = Math.sin(Math.min(k / 12, 1) * Math.PI) * 0.35; mm.position.set(bx + Math.cos(ba) * e, by + e * 0.6, bz + Math.sin(ba) * e); if (k >= 12) clearInterval(iv); }, 30); }
+  const el = $('tcRead'), card = el.querySelector('.card'); card.className = 'card ' + (r.kind === 'ktrf' ? 'ktrf' : 'me');
+  card.querySelector('.k').textContent = r.kind === 'ktrf' ? '🏫 한국교과서연구재단에게' : '💌 올해의 나에게';
+  card.querySelector('.m').textContent = r.msg; card.querySelector('.n').textContent = '- ' + (r.name || '익명');
+  el.classList.add('show');
+}
+async function tcSend() {
+  const msg = $('tcMsg').value.trim(), name = $('tcName').value.trim().slice(0, 10);
+  if (!msg) { toast('✏️ 책갈피에 하고 싶은 말을 적어 주세요'); return; }
+  if (TC_BAD.test(msg + name)) { toast('🙅 고운 말로 다시 적어 주세요'); return; }
+  const last = +localStorage.getItem('ktrfTreeLast') || 0; if (Date.now() - last < 20000) { toast('⏳ 잠시 후에 다시 달 수 있어요'); return; }
+  const row = { kind: TC.kind, name: name || '익명', msg: msg.slice(0, 80) };
+  let saved = null;
+  try { const c = await tcSB(); const { data, error } = await c.from('tree_cards').insert(row).select('id,kind,name,msg,created_at').single(); if (error) throw error; saved = data; } catch (e) {}
+  if (!saved) { saved = { ...row, id: 'L' + Date.now() }; const L = tcLocal(); L.push(saved); try { localStorage.setItem('ktrfTreeCards', JSON.stringify(L.slice(-30))); } catch (e) {} }
+  localStorage.setItem('ktrfTreeLast', Date.now());
+  try { const mine = JSON.parse(localStorage.getItem('ktrfMyMarks') || '[]'); mine.push(String(saved.id)); localStorage.setItem('ktrfMyMarks', JSON.stringify(mine.slice(-50))); } catch (e) {}
+  TC.list.unshift(saved); tcHang(saved);
+  $('tcMsg').value = ''; $('tcCnt').textContent = '0'; $('tcWrite').classList.remove('show');
+  toast(String(saved.id).startsWith('L') ? '🔖 책갈피를 꽂았어요 (지금은 내 화면에만 보여요)' : '🔖 트리에 책갈피를 꽂았어요! 다른 사람도 볼 수 있어요');
+  const m = tcMeshes.get(String(saved.id)); if (m) { const s0 = m.scale.x; m.scale.setScalar(2.2); let k = 0; const iv = setInterval(() => { k++; m.scale.setScalar(2.2 - 1.2 * Math.min(k / 15, 1)); if (k >= 15) clearInterval(iv); }, 33); }
+}
+setTimeout(() => {
+  $('tcNear').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.n === 'find') tcOpenFind(); else tcOpenWrite(); });
+  $('tcFind').addEventListener('click', e => { const it = e.target.closest('.it'); if (it) { $('tcFind').classList.remove('show'); tcShow(it.dataset.id); return; }
+    if (e.target.closest('[data-tc=close]') || e.target.id === 'tcFind') $('tcFind').classList.remove('show'); });
+  $('tcQ').addEventListener('input', tcSearch); $('tcQ').addEventListener('keydown', e => e.stopPropagation());
+  $('tcWrite').addEventListener('click', e => {
+    const k = e.target.closest('button[data-k]');
+    if (k) { TC.kind = k.dataset.k; $('tcWrite').querySelectorAll('[data-k]').forEach(b => b.classList.toggle('on', b === k));
+      $('tcMsg').placeholder = TC.kind === 'me' ? '올 한 해 나에게 하고 싶은 말을 적어 주세요' : '한국교과서연구재단에 하고 싶은 말을 적어 주세요'; return; }
+    const b = e.target.closest('button[data-tc]'); if (b && b.dataset.tc === 'send') tcSend();
+    if ((b && b.dataset.tc === 'close') || e.target.id === 'tcWrite') $('tcWrite').classList.remove('show');
+  });
+  $('tcRead').addEventListener('click', () => $('tcRead').classList.remove('show'));
+  $('tcMsg').addEventListener('input', () => { $('tcCnt').textContent = $('tcMsg').value.length; });
+  ['tcMsg', 'tcName'].forEach(id => $(id).addEventListener('keydown', e => e.stopPropagation()));
+  if (!TC.loaded) {}
+  setTimeout(() => tcLoad(), 2500);
+  setInterval(() => { if (TC.remote && Math.hypot(player.position.x - BIGT.x, player.position.z - BIGT.z) < 14 && !document.hidden) tcLoad(); }, 45000);
+}, 0);
 
 
 /* ================= 제2회의실 입구 벽: 학술지 '교과서 연구' + 연구보고서 (누르면 소개·바로가기) ================= */
@@ -5659,6 +5704,7 @@ function blocked(x, z) {
   else if (z < -11.7 && ((x > GCOR.x0 && x < GCOR.x1 && z > GAL.z1 - 0.5) || (x > GAL.x0 && x < GAL.x1 && z > GAL.z0 && z <= GAL.z1 + 0.3))) { /* 미술관 · 유리 복도 */ }
   else if (x > PARK.x0 && x < PARK.x1 && z > PARK.z0 && z < PARK.z1) { /* 🌳 보라매공원 */ }
   else if (x > 5.0 && x < 6.4 && z > 21.5 && z < 22.4) { /* 공원 유리문 */ }
+  else if (x > -23.5 && x < -6.4 && z > -15.0 && z <= -11.7) { /* 🎄 크리스마스 광장 (건물 밖 북쪽) */ }
   else if (x < -26.35 || x > 29.75 || z < -11.75 || z > 21.75) return true;
   for (const c of colliders) if (x > c[0] - R && x < c[1] + R && z > c[2] - R && z < c[3] + R) return true;
   return false;
@@ -6297,7 +6343,7 @@ const mapCv = $('mapCv'), mapG = mapCv.getContext('2d'), MW = mapCv.width, MH = 
 const mx = x => (x - MAP.x0) / (MAP.x1 - MAP.x0) * MW, mz = z => (z - MAP.z0) / (MAP.z1 - MAP.z0) * MH;
 const ROOMS = [['정보관', -1.0, -6.5], ['민원센터', 10.8, -6], ['서가', -13.3, 6], ['서가', 6.5, 6], ['연구소', -24.6, 6],
   ['회의실2', -20.2, 5], ['회의실1', 18.4, -6], ['휴게실', 18.4, 4], ['총무부', 26.2, 0.5], ['이사장실', 26.2, -8], ['국장실', 26.2, 8.7],
-  ['탕비실', 5.5, 14.8], ['로비', -4, 17.5], ['화장실', 16.5, 16.5], ['🌳 보라매공원', 12, 39], ['🕹️ 놀이터 T', 26.4, 18.6], ['🎄 크리스마스 광장', -14.6, -5.8]];
+  ['탕비실', 5.5, 14.8], ['로비', -4, 17.5], ['화장실', 16.5, 16.5], ['🌳 보라매공원', 12, 39], ['🕹️ 놀이터 T', 26.4, 18.6], ['🎄 크리스마스 광장', -15.2, -9.8]];
 const SECRET_SPARK = [[-12.6, 12.3, 0], [29.4, 5.55, 2.1], [9.2, -11.85, 4.2]];   // 비밀의 도서관 책장 문 · 불멍 광장 책장 문
 function sparkle(g, x, y, r, a) {
   g.save(); g.globalAlpha = Math.max(0.15, a); g.translate(x, y);

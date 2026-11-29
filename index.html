@@ -231,7 +231,13 @@
   #parkHud { position: fixed; top: auto; bottom: 126px; left: 50%; transform: translateX(-50%); z-index: 8; display: none; gap: 6px; flex-wrap: wrap; justify-content: center; width: max-content; max-width: 96vw; }
   #tcNear { position: fixed; bottom: 126px; left: 50%; transform: translateX(-50%); z-index: 8; display: none; gap: 8px; }
   #tcNear button { border: 0; border-radius: 22px; padding: 11px 18px; font-size: 15px; font-weight: 900; background: #1f7a4a; color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer; white-space: nowrap; }
-  #tcNear button[data-n="find"] { background: #fff; color: #1f5f3a; }
+  #tcSide { position: fixed; top: 96px; right: 14px; width: 270px; z-index: 30; display: none; background: rgba(255,255,255,.96); border-radius: 18px; padding: 14px 16px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.25); border-left: 8px solid #f06b9b; }
+  #tcSide.show { display: block; } #tcSide .x { position: absolute; right: 8px; top: 6px; border: 0; background: none; font-size: 16px; color: #9ca3af; cursor: pointer; }
+  #tcSide .id { font-size: 15px; font-weight: 900; color: #1f2937; padding-right: 20px; word-break: break-all; }
+  #tcSide .m { font-size: 16px; line-height: 1.55; color: #374151; margin: 8px 0 8px; white-space: pre-wrap; word-break: keep-all; max-height: 26vh; overflow-y: auto; }
+  #tcSide .tip { font-size: 11.5px; color: #9ca3af; }
+  @media (max-width: 600px) { #tcSide { top: auto; bottom: 300px; left: 12px; right: 12px; width: auto; } }
+  body.menuOpen #tcSide, body.chatOpen #tcSide { display: none !important; }
   #tcNear.show { display: flex; }
   #tcFind { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(10,20,30,.45); }
   #tcFind.show { display: flex; }
@@ -484,8 +490,9 @@
   <div class="arStage"><canvas id="arCv" width="360" height="480"></canvas><div id="arMsg"></div></div>
   <div id="arBtns"></div><p id="arHint"></p></div></div>
 <div id="parkHud"><button data-sky="clouds">☁️ 하늘 보기</button><button data-sky="stars">🌌 별 보기</button><button data-w="clear" class="on">☀️ 맑음</button><button data-w="rain">🌧️ 비</button><button data-w="snow">❄️ 눈</button><button data-pic="spread">🧺 돗자리 펴기</button><button data-pic="lie" style="display:none">😴 눕기</button><button data-pic="fold" style="display:none">🧺 접기</button></div>
-<div id="tcNear"><button data-n="write">🔖 책갈피 꽂기</button><button data-n="find">🔍 내 책갈피 찾기</button></div>
-<div id="tcFind"><div class="box"><button class="x" data-tc="close">✕</button><div class="h">🔍 책갈피 찾기</div><input id="tcQ" maxlength="20" placeholder="이름이나 적은 말로 찾아요"><div class="mine">🙋 내가 꽂은 책갈피</div><div id="tcRes"></div></div></div>
+<div id="tcNear"><button data-n="find">🔍 아이디로 내 책갈피 찾기</button></div>
+<div id="tcSide"><button class="x">✕</button><div class="id"></div><div class="m"></div><div class="tip">✨ 트리에서 반짝이는 게 내 책갈피예요</div></div>
+<div id="tcFind"><div class="box"><button class="x" data-tc="close">✕</button><div class="h">🔍 책갈피 찾기</div><input id="tcQ" maxlength="30" placeholder="인스타 아이디를 적어 주세요 (예: ktrf_korea)"><div class="mine"></div><div id="tcRes"></div></div></div>
 <div id="tcWrite"><div class="box"><button class="x" data-tc="close">✕</button><div class="h">📚 마음 책갈피 꽂기</div><div class="s">10m 책 트리에 올해의 마음을 책갈피로 꽂아 주세요</div><div class="kind"><button data-k="me" class="on">💌 올해의 나에게</button><button data-k="ktrf">🏫 한국교과서연구재단에게</button></div><div class="cols" id="tcCols"></div><input id="tcName" maxlength="10" placeholder="이름 또는 별명 (안 쓰면 익명)"><textarea id="tcMsg" maxlength="76" rows="3" placeholder="올 한 해 나에게 하고 싶은 말을 적어 주세요"></textarea><div class="cnt"><span id="tcCnt">0</span>/76</div><button class="go" data-tc="send">🔖 트리에 책갈피 꽂기</button><div class="note">💬 <b>예쁜 말만 꽂아 주세요!</b> 누구나 볼 수 있어요 · 개인정보는 적지 말아 주세요</div></div></div>
 <div id="tcRead"><div class="card"><button class="x" data-tc="close">✕</button><div class="k"></div><div class="m"></div><div class="n"></div></div></div><button id="runBtn">🏃 달리기</button><div id="runHud"></div>
 <div id="quizView"><div class="box"><div id="quizStep"></div><p id="quizQ"></p>
@@ -2352,7 +2359,7 @@ renderer.domElement.addEventListener('pointerup', e => {
   const key = pickSign(e);
   if (key === 'tower' && inSecretRoom()) { openTower(); return; }
   if (key === 'quiz') { quizOpen(); return; }
-  if (key === 'bigTree') { tcOpenWrite(); return; }
+  if (key === 'bigTree') { tcOpenFind(); return; }
   if (key === 'santa') { const L = ['🎅 호호호! 메리 크리스마스!', '🎅 예쁜 말 책갈피를 기다리고 있단다', '🎅 올 한 해 정말 수고 많았어요!', '🎁 착한 어린이… 아니 착한 어른이네요!']; toast(L[Math.floor(Math.random() * L.length)]); return; }
   if (key && key.startsWith('tcard:')) { tcRead(key.slice(6)); return; }
   if (key === 'eventForm') { window.open(EVT_FORM, '_blank', 'noopener'); toast('📝 이벤트 접수 폼을 열었어요'); return; }
@@ -3317,7 +3324,7 @@ const bigR = y => Math.max(0.35, 3.1 * (1 - (y - 0.6) / 9.6));   // 높이 y에�
     const l = new THREE.Mesh(new THREE.SphereGeometry(0.065, 6, 5), new THREE.MeshBasicMaterial({ color: [0xfff1a8, 0xffd0a0, 0xfff8e0][i % 3], toneMapped: false })); l.position.set(Math.cos(a) * r, yy, Math.sin(a) * r); bigTree.add(l); bigLights.push(l); }
   colliders.push([BIGT.x - 3.2 * BIGS, BIGT.x + 3.2 * BIGS, BIGT.z - 3.2 * BIGS, BIGT.z + 3.2 * BIGS]);
   label('📚 마음 책갈피 트리', BIGT.x, 11.7 * BIGS + 0.6, BIGT.z, 4.4);
-  label('💬 예쁜 말만 꽂아 주세요', BIGT.x, 2.6, BIGT.z + 8.4, 2.6);
+  label('💬 인스타 덧글을 남기면 책갈피로 꽂아 드려요', BIGT.x, 2.6, BIGT.z + 8.4, 3.0);
 }
 /* 🎅 트리 옆 큰 산타 인형 (선물 상자 위에 앉아 손 흔들기) */
 const SANTA = (() => {
@@ -3368,16 +3375,17 @@ const SANTA = (() => {
   return { g, head, armR };
 })();
 function updateSanta(t) { SANTA.armR.rotation.z = Math.sin(t * 3) * 0.35 + 0.1; SANTA.head.rotation.z = Math.sin(t * 1.2) * 0.06; SANTA.head.rotation.y = Math.sin(t * 0.7) * 0.15; }
-function nearBigTree() { return mode === 'walk' && Math.hypot(player.position.x - BIGT.x, player.position.z - BIGT.z) < 20; }
+function nearBigTree() { return mode === 'walk' && Math.hypot(player.position.x - BIGT.x, player.position.z - BIGT.z) < 34; }
 function updateBigTree(t) {
   try { updateSanta(t); } catch (e) {}
   { // 🎄 트리 근처에선 고개를 들어 올려다볼 수 있게 (꼭대기 별까지)
     const inT = nearBigTree() && !firstPerson && !deskView && !skyView;
-    if (inT && !updateBigTree.cam) { updateBigTree.cam = true; controls.maxPolarAngle = 1.85; controls.maxDistance = 26; }
+    if (inT && !updateBigTree.cam) { updateBigTree.cam = true; controls.maxPolarAngle = 1.85; controls.maxDistance = 45; }
     else if (!inT && updateBigTree.cam) { updateBigTree.cam = false; if (mode === 'walk' && !firstPerson && !skyView) { controls.maxPolarAngle = 1.15; controls.maxDistance = 14; } }
   }
-  if (tcGlow && tcGlow.visible) { const k = (performance.now() - tcGlow.userData.t0) / 1000; tcGlow.material.opacity = 0.5 + 0.5 * Math.sin(k * 6); if (k > 8) tcGlow.visible = false; }
-  const near = mode === 'walk' && Math.hypot(player.position.x - BIGT.x, player.position.z - BIGT.z) < 11; $('tcNear').classList.toggle('show', near);
+  if (tcGlow && tcGlow.visible) { const k = (performance.now() - tcGlow.userData.t0) / 1000; tcGlow.material.opacity = 0.5 + 0.5 * Math.sin(k * 6); if (k > 20) tcGlow.visible = false; tcGlow.rotation.z += 0.03; }
+  const near = mode === 'walk' && Math.hypot(player.position.x - BIGT.x, player.position.z - BIGT.z) < 16; $('tcNear').classList.toggle('show', near);
+  if (!nearBigTree() && $('tcSide').classList.contains('show')) $('tcSide').classList.remove('show');
   bigTree.userData.star.rotation.y = t * 0.6; bigTree.userData.star.position.y = 10.35 + Math.sin(t * 1.5) * 0.08;
   for (let i = 0; i < bigLights.length; i++) bigLights[i].visible = Math.sin(t * 2.4 + i * 1.7) > -0.35;
 }
@@ -3386,7 +3394,8 @@ const TC = { kind: 'me', list: [], remote: false, loaded: false, col: -1 };
 const TCOL = [   // 🎨 책갈피 색 [이름, 진한색, 연한색, 무늬]
   ['벚꽃', '#f06b9b', '#ffe4ee', '#ffffff'], ['하늘', '#4a9bf0', '#e2f0ff', '#ffffff'], ['민트', '#25b38a', '#ddf6ec', '#ffffff'],
   ['레몬', '#e9a800', '#fff4cf', '#ffffff'], ['라벤더', '#8b6cf0', '#eee8ff', '#ffffff'], ['산타', '#d93a3a', '#ffe3e3', '#2e8b57']];
-function tcParse(r) { const m = /^#(\d)\|/.exec(r.msg || ''); return { ci: m ? Math.min(+m[1], TCOL.length - 1) : (r.kind === 'ktrf' ? 1 : 0), text: m ? r.msg.slice(m[0].length) : (r.msg || '') }; }
+function tcParse(r) { const m = /^#(\d)\|/.exec(r.msg || ''); return { ci: m ? Math.min(+m[1], TCOL.length - 1) : hashOf(String(r.name || r.id)) % TCOL.length, text: m ? r.msg.slice(m[0].length) : (r.msg || '') }; }
+const tcId = r => '@' + String(r.name || '익명').replace(/^@/, '');
 const TC_BAD = /씨발|시발|ㅅㅂ|병신|ㅂㅅ|좆|존나|개새|새끼|fuck|shit|미친놈|미친년|지랄|닥쳐/i;
 async function tcSB() {
   if (typeof sb !== 'undefined' && sb) return sb;
@@ -3413,7 +3422,7 @@ async function tcLoad() {
 }
 function tcPos(id) {
   const h = hashOf(String(id)), u = (h % 997) / 997, v = ((h >>> 10) % 991) / 991;
-  const y = 1.0 + Math.pow(u, 0.85) * 7.6, a = v * Math.PI * 2, r = bigR(y) + 0.06;
+  const y = 1.3 + Math.pow(u, 0.9) * 6.8, a = v * Math.PI * 2, r = bigR(y) + 0.08;
   return { x: Math.cos(a) * r, y, z: Math.sin(a) * r, a };
 }
 function tcHang(row) {
@@ -3438,17 +3447,19 @@ function tcHang(row) {
     c.fillStyle = '#fff'; c.beginPath(); c.arc(w / 2, 92, 9, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#d4a63a'; c.lineWidth = 4; c.stroke();
     // 하얀 종이 칸
     c.fillStyle = 'rgba(255,255,255,.93)'; c.beginPath(); c.roundRect(26, 116, w - 52, 266, 14); c.fill();
-    c.textAlign = 'center'; c.font = `32px ${FONT}`; c.fillText(me ? '💌' : '🏫', w / 2, 156);
+    c.textAlign = 'center'; c.fillStyle = C[1]; let fs = 20; const idt = tcId(row); do { c.font = `900 ${fs}px ${FONT}`; fs--; } while (c.measureText(idt).width > w - 66 && fs > 12);
+    if (c.measureText(idt).width <= w - 60) c.fillText(idt, w / 2, 148); else { const hlf = Math.ceil(idt.length / 2); c.font = `900 13px ${FONT}`; c.fillText(idt.slice(0, hlf), w / 2, 138); c.fillText(idt.slice(hlf), w / 2, 154); }
+    c.fillStyle = C[1]; c.fillRect(44, 160, w - 88, 2);
     c.fillStyle = '#2b2f3a'; c.font = `800 21px ${FONT}`; const t = P.text.replace(/\s+/g, ' ').trim();
     const lines = []; for (let k = 0; k < t.length && lines.length < 7; k += 5) lines.push(t.slice(k, k + 5));
     if (t.length > 35) lines[6] = lines[6].slice(0, 4) + '…';
-    lines.forEach((ln, k) => c.fillText(ln, w / 2, 192 + k * 27));
+    lines.forEach((ln, k) => c.fillText(ln, w / 2, 196 + k * 27));
     // 이름 띠
     c.fillStyle = C[1]; c.beginPath(); c.roundRect(30, 394, w - 60, 30, 15); c.fill();
-    c.fillStyle = '#fff'; c.font = `800 16px ${FONT}`; c.fillText((row.name || '익명').slice(0, 6), w / 2, 415);
+    c.fillStyle = '#fff'; c.font = `800 16px ${FONT}`; c.fillText('🎄 2026', w / 2, 415);
   });
   const p = tcPos(id);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.94), new THREE.MeshBasicMaterial({ map: tx, transparent: true, side: THREE.DoubleSide, alphaTest: 0.1 }));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 1.72), new THREE.MeshBasicMaterial({ map: tx, transparent: true, side: THREE.DoubleSide, alphaTest: 0.1 }));
   m.position.set(p.x, p.y, p.z); m.rotation.y = Math.PI / 2 - p.a; m.rotation.z = (hashOf(id) % 24 - 12) / 100;
   m.userData.dept = 'tcard:' + id; m.userData.far = true; m.userData.base = [p.x, p.y, p.z, p.a]; bigTree.add(m); signMeshes.push(m); tcMeshes.set(id, m);
 }
@@ -3456,37 +3467,35 @@ function tcMine() { try { return JSON.parse(localStorage.getItem('ktrfMyMarks') 
 function tcOpenFind() { $('tcQ').value = ''; tcSearch(); $('tcFind').classList.add('show'); setTimeout(() => $('tcQ').focus(), 50); }
 function tcSearch() {
   const q = $('tcQ').value.trim().toLowerCase(), mine = new Set(tcMine());
-  let rows = q ? TC.list.filter(r => ((r.name || '') + ' ' + tcParse(r).text).toLowerCase().includes(q)) : TC.list.filter(r => mine.has(String(r.id)));
-  $('tcFind').querySelector('.mine').textContent = q ? `🔍 "${$('tcQ').value.trim()}" 찾은 책갈피 ${rows.length}개` : `🙋 내가 꽂은 책갈피 ${rows.length}개`;
+  const qq = q.replace(/^@/, '');
+  let rows = qq ? TC.list.filter(r => String(r.name || '').toLowerCase().replace(/^@/, '').includes(qq)) : [];
+  $('tcFind').querySelector('.mine').textContent = qq ? `🔍 "@${qq}" 찾은 책갈피 ${rows.length}개` : `🎄 지금 트리에 책갈피 ${TC.list.length}개가 꽂혀 있어요`;
   const box = $('tcRes'); box.innerHTML = '';
-  if (!rows.length) { box.innerHTML = `<div class="none">${q ? '찾는 책갈피가 없어요' : '아직 꽂은 책갈피가 없어요'}</div>`; return; }
+  if (!rows.length) { box.innerHTML = `<div class="none">${qq ? '아직 없어요 · 덧글을 달았다면 조금만 기다려 주세요 🙏' : '인스타 아이디를 적으면 내 책갈피를 찾아 줘요'}</div>`; return; }
   for (const r of rows.slice(0, 60)) { const b = document.createElement('button'); b.className = 'it ' + (r.kind === 'ktrf' ? 'ktrf' : 'me'); b.dataset.id = r.id;
-    const h = document.createElement('b'); h.textContent = (r.kind === 'ktrf' ? '🏫 재단에게' : '💌 나에게') + ' · ' + (r.name || '익명');
+    const h = document.createElement('b'); h.textContent = '🔖 ' + tcId(r);
     const t = document.createElement('span'); t.textContent = tcParse(r).text; b.style.borderColor = TCOL[tcParse(r).ci][2]; b.append(h, t); box.appendChild(b); }
 }
 let tcGlow = null;
 function tcShow(id) {   // 트리에서 그 책갈피 찾아 반짝 + 읽기
   const m = tcMeshes.get(String(id)); if (!m) return;
-  if (!tcGlow) { tcGlow = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.55, 32), new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, side: THREE.DoubleSide, toneMapped: false })); bigTree.add(tcGlow); }
+  if (!tcGlow) { tcGlow = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.15, 40), new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, side: THREE.DoubleSide, toneMapped: false })); bigTree.add(tcGlow); }
   tcGlow.position.set(m.position.x, m.position.y, m.position.z); tcGlow.rotation.set(m.rotation.x, m.rotation.y, m.rotation.z); tcGlow.visible = true; tcGlow.userData.t0 = performance.now();
   try { const w = new THREE.Vector3(); m.getWorldPosition(w); const d = new THREE.Vector3(w.x - BIGT.x, 0, w.z - BIGT.z).normalize();
-    if (typeof controls !== 'undefined') { controls.target.set(w.x, w.y, w.z); camera.position.set(w.x + d.x * 6.5, w.y + 1.4, w.z + d.z * 6.5); controls.update && controls.update(); } } catch (e) {}
-  setTimeout(() => tcRead(String(id)), 450);
+    if (typeof controls !== 'undefined') { controls.target.set(w.x, w.y, w.z); camera.position.set(w.x + d.x * 9, w.y + 1.2, w.z + d.z * 9); controls.update && controls.update(); } } catch (e) {}
+  if (tcSel && tcSel !== m) tcSel.scale.setScalar(1); tcSel = m; m.scale.setScalar(1.7); tcGlow.scale.setScalar(1.7);
+  const r = TC.list.find(x => String(x.id) === String(id)); if (r) tcSideShow(r);
 }
 function tcOpenWrite() {
   if (document.body.classList.contains('running')) return;
   $('tcWrite').classList.add('show'); if (!$('tcName').value && typeof myBaseName !== 'undefined' && myBaseName) $('tcName').value = myBaseName.slice(0, 10);
   setTimeout(() => $('tcMsg').focus(), 50);
 }
-function tcRead(id) {
-  const r = TC.list.find(x => String(x.id) === id); if (!r) return;
-  const mm = tcMeshes.get(id); if (mm && mm.userData.base) { const [bx, by, bz, ba] = mm.userData.base; let k = 0;
-    const iv = setInterval(() => { k++; const e = Math.sin(Math.min(k / 12, 1) * Math.PI) * 0.35; mm.position.set(bx + Math.cos(ba) * e, by + e * 0.6, bz + Math.sin(ba) * e); if (k >= 12) clearInterval(iv); }, 30); }
-  const el = $('tcRead'), card = el.querySelector('.card'); card.className = 'card ' + (r.kind === 'ktrf' ? 'ktrf' : 'me');
-  card.querySelector('.k').textContent = r.kind === 'ktrf' ? '🏫 한국교과서연구재단에게' : '💌 올해의 나에게';
-  const P = tcParse(r), C = TCOL[P.ci]; card.style.background = C[2]; card.style.borderColor = C[1];
-  card.querySelector('.m').textContent = P.text; card.querySelector('.n').textContent = '- ' + (r.name || '익명');
-  el.classList.add('show');
+let tcSel = null;
+function tcRead(id) { tcShow(id); }
+function tcSideShow(r) {
+  const P = tcParse(r), C = TCOL[P.ci], el = $('tcSide');
+  el.style.borderLeftColor = C[1]; el.querySelector('.id').textContent = '🔖 ' + tcId(r); el.querySelector('.m').textContent = P.text; el.classList.add('show');
 }
 async function tcSend() {
   const msg = $('tcMsg').value.trim(), name = $('tcName').value.trim().slice(0, 10);
@@ -3504,6 +3513,7 @@ async function tcSend() {
   if (!String(saved.id).startsWith('L')) { try { await tcLive(); tcCh && tcCh.send({ type: 'broadcast', event: 'card', payload: saved }); } catch (e) {} }
   $('tcMsg').value = ''; $('tcCnt').textContent = '0'; $('tcWrite').classList.remove('show');
   toast(String(saved.id).startsWith('L') ? '🔖 책갈피를 꽂았어요 (지금은 내 화면에만 보여요)' : '🔖 트리에 책갈피를 꽂았어요! 다른 사람도 볼 수 있어요');
+  setTimeout(() => tcShow(String(saved.id)), 700);
   const m = tcMeshes.get(String(saved.id)); if (m) { const s0 = m.scale.x; m.scale.setScalar(2.2); let k = 0; const iv = setInterval(() => { k++; m.scale.setScalar(2.2 - 1.2 * Math.min(k / 15, 1)); if (k >= 15) clearInterval(iv); }, 33); }
 }
 setTimeout(() => {
@@ -3519,6 +3529,7 @@ setTimeout(() => {
     if ((b && b.dataset.tc === 'close') || e.target.id === 'tcWrite') $('tcWrite').classList.remove('show');
   });
   $('tcRead').addEventListener('click', () => $('tcRead').classList.remove('show'));
+  $('tcSide').querySelector('.x').onclick = () => { $('tcSide').classList.remove('show'); if (tcSel) { tcSel.scale.setScalar(1); tcSel = null; } if (tcGlow) tcGlow.visible = false; };
   $('tcMsg').addEventListener('input', () => { $('tcCnt').textContent = $('tcMsg').value.length; });
   TCOL.forEach((C, i) => { const b = document.createElement('button'); b.title = C[0]; b.style.background = `linear-gradient(135deg, ${C[2]}, ${C[1]})`; b.dataset.c = i;
     b.onclick = () => { TC.col = i; $('tcCols').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }; $('tcCols').appendChild(b); });
@@ -5927,7 +5938,7 @@ function enterWalk() {
   try { if (!localStorage.getItem('ktrfGuide')) setTimeout(() => showGuide(0), 1800); } catch (e) {}
   mode = 'walk'; player.visible = true;
   player.position.set(-4, 0, 19.5); player.rotation.y = Math.PI;
-  setTimeout(() => { if (mode === 'walk') toast('🎄 교과서정보관 옆 문으로 나가면 크리스마스 광장! 10m 책 트리에 마음 책갈피를 꽂아 보세요'); }, 6000);
+  setTimeout(() => { if (mode === 'walk') toast('🎄 교과서정보관 옆 문으로 나가면 크리스마스 광장! 책 트리에서 내 책갈피를 찾아보세요'); }, 6000);
   controls.autoRotate = false; controls.minDistance = 2; controls.maxDistance = 14; controls.maxPolarAngle = 1.15;
   zonesEl.style.display = 'none'; actionsEl.style.display = 'flex'; document.body.classList.add('walking');
   if (coarse) joyEl.style.display = 'block';

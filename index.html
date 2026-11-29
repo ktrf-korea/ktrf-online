@@ -3324,7 +3324,6 @@ const bigR = y => Math.max(0.35, 3.1 * (1 - (y - 0.6) / 9.6));   // 높이 y에�
     const l = new THREE.Mesh(new THREE.SphereGeometry(0.065, 6, 5), new THREE.MeshBasicMaterial({ color: [0xfff1a8, 0xffd0a0, 0xfff8e0][i % 3], toneMapped: false })); l.position.set(Math.cos(a) * r, yy, Math.sin(a) * r); bigTree.add(l); bigLights.push(l); }
   colliders.push([BIGT.x - 3.2 * BIGS, BIGT.x + 3.2 * BIGS, BIGT.z - 3.2 * BIGS, BIGT.z + 3.2 * BIGS]);
   label('📚 마음 책갈피 트리', BIGT.x, 11.7 * BIGS + 0.6, BIGT.z, 4.4);
-  label('💬 인스타 덧글을 남기면 책갈피로 꽂아 드려요', BIGT.x, 2.6, BIGT.z + 8.4, 3.0);
 }
 /* 🎅 트리 옆 큰 산타 인형 (선물 상자 위에 앉아 손 흔들기) */
 const SANTA = (() => {

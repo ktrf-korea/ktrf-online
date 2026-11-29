@@ -3313,7 +3313,13 @@ const bigR = y => Math.max(0.35, 3.1 * (1 - (y - 0.6) / 9.6));   // 높이 y에�
   colliders.push([BIGT.x - 3.2, BIGT.x + 3.2, BIGT.z - 3.2, BIGT.z + 3.2]);
   label('📚 마음 책갈피 트리', BIGT.x, 11.7, BIGT.z, 3.4);
 }
+function nearBigTree() { return mode === 'walk' && Math.hypot(player.position.x - BIGT.x, player.position.z - BIGT.z) < 12; }
 function updateBigTree(t) {
+  { // 🎄 트리 근처에선 고개를 들어 올려다볼 수 있게 (꼭대기 별까지)
+    const inT = nearBigTree() && !firstPerson && !deskView && !skyView;
+    if (inT && !updateBigTree.cam) { updateBigTree.cam = true; controls.maxPolarAngle = 1.85; controls.maxDistance = 16; }
+    else if (!inT && updateBigTree.cam) { updateBigTree.cam = false; if (mode === 'walk' && !firstPerson && !skyView) { controls.maxPolarAngle = 1.15; controls.maxDistance = 14; } }
+  }
   if (tcGlow && tcGlow.visible) { const k = (performance.now() - tcGlow.userData.t0) / 1000; tcGlow.material.opacity = 0.5 + 0.5 * Math.sin(k * 6); if (k > 8) tcGlow.visible = false; }
   const near = mode === 'walk' && Math.hypot(player.position.x - BIGT.x, player.position.z - BIGT.z) < 7.5; $('tcNear').classList.toggle('show', near);
   bigTree.userData.star.rotation.y = t * 0.6; bigTree.userData.star.position.y = 10.35 + Math.sin(t * 1.5) * 0.08;
@@ -6924,7 +6930,7 @@ function updatePlayer(dt) {
 
   // 카메라가 나를 따라오기 (1인칭이면 눈높이)
   if (!fly && !deskView && !skyView) {
-    const libUp = !firstPerson && mode === 'walk' && (inSecretRoom() || inGallery());
+    const libUp = !firstPerson && mode === 'walk' && (inSecretRoom() || inGallery() || nearBigTree());
     const desired = new THREE.Vector3(player.position.x, (firstPerson ? (sitting ? 1.15 : 1.55) : libUp ? 1.7 : 1.1) + (player.userData.jumpY || 0), player.position.z);
     const delta = desired.sub(controls.target);
     controls.target.add(delta); camera.position.add(delta);

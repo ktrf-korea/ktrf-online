@@ -3456,7 +3456,9 @@ function skateTick() {
     const dt = 1 / 60, dx = p.x - SK.px, dz = p.z - SK.pz;
     SK.vx += (dx / dt - SK.vx) * 0.06; SK.vz += (dz / dt - SK.vz) * 0.06; SK.vx *= 0.992; SK.vz *= 0.992;
     let nx = SK.px + SK.vx * dt, nz = SK.pz + SK.vz * dt;
-    if (!inRink(nx, nz, 0.4)) { SK.vx *= -0.4; SK.vz *= -0.4; nx = SK.px; nz = SK.pz; }
+    const eOf = (x, z) => ((x - RINK.x) / (RINK.rx - 0.4)) ** 2 + ((z - RINK.z) / (RINK.rz - 0.4)) ** 2;
+    const atGate = Math.abs(nx - RINK.x) < 1.5 && nz > RINK.z + RINK.rz - 2.5;   // 입구 쪽은 자유롭게 드나들기
+    if (!atGate && eOf(nx, nz) > 1 && eOf(nx, nz) > eOf(SK.px, SK.pz)) { SK.vx *= -0.4; SK.vz *= -0.4; nx = SK.px; nz = SK.pz; }   // 바깥쪽으로 나갈 때만 펜스에 튕겨요
     p.x = nx; p.z = nz; SK.px = nx; SK.pz = nz;
     const u = player.userData, sp = Math.hypot(SK.vx, SK.vz);
     if (sp > 0.4 && !SK.trick) player.rotation.y = Math.atan2(SK.vx, SK.vz);
@@ -3558,7 +3560,7 @@ function updateBigTree(t) {
   try { updateSanta(t); } catch (e) {}
   { // 🎄 트리 근처에선 고개를 들어 올려다볼 수 있게 (꼭대기 별까지)
     const inT = nearBigTree() && !firstPerson && !deskView && !skyView;
-    if (inT && !updateBigTree.cam) { updateBigTree.cam = true; controls.maxPolarAngle = 1.85; controls.maxDistance = 70; }
+    if (inT && !updateBigTree.cam) { updateBigTree.cam = true; controls.maxPolarAngle = 1.5; controls.maxDistance = 85; }   // 땅 밑으로 안 가게 수평까지만 → 줌아웃이 막히지 않아요
     else if (!inT && updateBigTree.cam) { updateBigTree.cam = false; if (mode === 'walk' && !firstPerson && !skyView) { controls.maxPolarAngle = 1.15; controls.maxDistance = 14; } }
   }
   if (tcGlow && tcGlow.visible) { const k = (performance.now() - tcGlow.userData.t0) / 1000; tcGlow.material.opacity = 0.5 + 0.5 * Math.sin(k * 6); if (k > 20) tcGlow.visible = false; tcGlow.rotation.z += 0.03; }

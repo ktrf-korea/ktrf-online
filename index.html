@@ -5776,7 +5776,7 @@ function selfie() {
     clearInterval(tick);
     document.body.classList.add('shooting');
     requestAnimationFrame(() => {
-      takeShot('📸 모니터링 담당자와 함께', false);
+      takeShot('📸 모니터링 담당자와 함께', false, true);
       document.body.classList.remove('shooting');
       setTimeout(() => {   // 다시 자리로
         saved.forEach(s => { s.c.position.copy(s.p); s.c.rotation.y = s.r; s.c.userData.legs.forEach((l, i) => l.rotation.x = s.legs[i]); s.c.userData.arms.forEach((a, i) => { a.rotation.x = s.arms[i][0]; a.rotation.z = s.arms[i][1]; }); s.c.userData.typing = s.typing; });
@@ -6552,7 +6552,8 @@ function emote(type) {
   near.forEach(c => setTimeout(() => { npcAct(c, 1.2); showEmoji(c, type === 'bow' ? '🙇' : '😊'); }, 400));
 }
 /* ================= 📷 인증샷 ================= */
-function takeShot(caption, proof) {
+function takeShot(caption, proof, noAuto) {
+  if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) noAuto = true;   // 아이폰은 자동 저장이 안 돼서 저장 버튼으로
   renderer.render(scene, camera);
   const src = renderer.domElement, W = src.width, H = src.height;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
@@ -6577,13 +6578,23 @@ function takeShot(caption, proof) {
   }
   const url = cv.toDataURL('image/jpeg', 0.9);
   $('shotImg').src = url; $('shotSave').href = url;
-  const a = document.createElement('a'); a.href = url; a.download = '재단랜선나들이.jpg'; document.body.appendChild(a); a.click(); a.remove();
+  window._shotFile = null; cv.toBlob(bl => { if (bl) window._shotFile = new File([bl], '재단랜선나들이.jpg', { type: 'image/jpeg' }); }, 'image/jpeg', 0.9);
+  // 카운트다운 뒤에 찍는 사진(담당자 셀카)은 휴대폰이 자동 저장을 막아요 → 버튼을 눌러 저장
+  if (!noAuto) { const a = document.createElement('a'); a.href = url; a.download = '재단랜선나들이.jpg'; document.body.appendChild(a); a.click(); a.remove(); }
+  $('shotTip').innerHTML = noAuto ? '📸 사진이 찍혔어요! 아래 <b>💾 사진 저장</b> → <b>이미지 저장</b>을 눌러 주세요.<br>안 되면 사진을 꾹 길게 눌러 <b>사진 앱에 저장</b>하세요.' : '사진이 저장됐어요! 안 되면 사진을 길게 눌러 저장하세요.';
+  $('shotSave').textContent = noAuto ? '💾 사진 저장' : '💾 다시 저장';
   $('shotView').classList.toggle('dm', !!proof);
   $('shotView').classList.add('show');
 }
 $('shotBtn').addEventListener('click', () => {
   document.body.classList.add('shooting');
   requestAnimationFrame(() => { takeShot(); document.body.classList.remove('shooting'); });
+});
+$('shotSave').addEventListener('click', e => {
+  const f = window._shotFile, mob = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  if (!mob || !f || !navigator.canShare || !navigator.canShare({ files: [f] })) return;   // 컴퓨터는 그냥 다운로드
+  e.preventDefault();
+  navigator.share({ files: [f] }).then(() => toast('💾 사진첩에 저장됐는지 확인해 보세요')).catch(() => {});
 });
 $('shotClose').addEventListener('click', () => $('shotView').classList.remove('show'));
 $('shotX').addEventListener('click', () => $('shotView').classList.remove('show'));

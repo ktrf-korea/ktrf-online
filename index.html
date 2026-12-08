@@ -75,7 +75,7 @@
   #mapHead { font: bold 13px sans-serif; color: #1f3a5f; padding: 7px 10px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
   #mapHead small { color: #7a8794; font-weight: normal; }
   #mapTog { margin-left: auto; font-size: 15px; }
-  #mapCv { display: block; width: 230px; height: 260px; cursor: crosshair; touch-action: none; }
+  #mapCv { display: block; width: 230px; height: 344px; cursor: crosshair; touch-action: none; }
   #mapBox.closed #mapCv { display: none; } #mapBox.closed { width: auto; }
   #stampBtn { display: block; width: 100%; border: none; border-top: 1px solid #e3e7ec; background: #fff6dc; color: #1f3a5f; font: bold 13px sans-serif; padding: 8px; cursor: pointer; }
   #stampBtn.pop { animation: stampPop .6s; } @keyframes stampPop { 0% { background: #ffd34d; transform: scale(1.08); } 100% { background: #fff6dc; transform: scale(1); } }
@@ -348,7 +348,7 @@
     body.walking #title #online { display: block; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     body.walking #topCtl > button { width: 38px; height: 38px; overflow: hidden; white-space: nowrap; word-spacing: 200px; padding: 0 0 0 10px !important; text-align: left; font-size: 15px !important; }
     body.walking #mapBox { top: 60px; } body.walking #mapHead small { display: none; }
-    body.walking #mapBox:not(.closed) #mapCv { width: 170px; height: 193px; } body.walking #mapBox:not(.closed) { width: 170px; }
+    body.walking #mapBox:not(.closed) #mapCv { width: 170px; height: 254px; } body.walking #mapBox:not(.closed) { width: 170px; }
     #menuBtn { display: inline-block; background: #1f3a5f !important; color: #fff !important; }
     body:not(.menuOpen) #actions > button:not(#shotBtn):not(#menuBtn):not(#sitBtn) { display: none !important; }
     body:not(.menuOpen):not(.nearSeat) #actions #sitBtn { display: none !important; }
@@ -385,7 +385,12 @@
   #chat input { flex: 1; min-width: 0; padding: 10px 14px; border: none; border-radius: 999px; font-size: 16px; font-family: inherit;
     background: rgba(255,255,255,.95); box-shadow: 0 2px 10px rgba(0,0,0,.12); }
   #chat button { border: none; padding: 10px 14px; border-radius: 999px; font-size: 14px; font-family: inherit; background: #1f3a5f; color: #fff; cursor: pointer; }
+  /* 💬 인사말 버튼은 평소엔 숨기고, 아래 '💬 말하기'를 누를 때만 열려요 (컴퓨터·휴대폰 같게) */
+  #chat { top: auto; bottom: 84px; z-index: 12; background: rgba(31,58,95,0.18); padding: 8px; border-radius: 22px; backdrop-filter: blur(4px); width: auto; max-width: 94vw; }
+  body:not(.chatOpen) #chat { display: none !important; }
   #talkBtn { display: none; }
+  #actions #talkBtn { display: inline-block; }
+  body.chatOpen #talkBtn { background: #1f3a5f; color: #fff; }
   body.quietZone #chat, body.quietZone #actions #talkBtn { display: none !important; }
   @media (pointer: fine) { #actions #jumpBtn, #actions #viewBtn, #actions #sitBtn { display: none; } }
   @media (max-width: 600px) {
@@ -459,7 +464,7 @@
   <ul id="placeList"></ul>
   <div class="side"><b>장소 이동</b><small>한국교과서연구재단</small><button id="placeAll">🏢 전체 보기</button></div>
   <button id="placeX">✕</button></div></div>
-<div id="mapBox"><div id="mapHead">🗺️ 지도 <small>눌러서 이동</small><span id="mapTog">－</span></div><canvas id="mapCv" width="460" height="521"></canvas><button id="stampBtn">🎯 스탬프 투어 <b id="stampN">0/3</b></button></div>
+<div id="mapBox"><div id="mapHead">🗺️ 지도 <small>눌러서 이동</small><span id="mapTog">－</span></div><canvas id="mapCv" width="460" height="687"></canvas><button id="stampBtn">🎯 스탬프 투어 <b id="stampN">0/3</b></button></div>
 <div id="shotView"><div class="box"><button id="shotX" aria-label="닫기">✕</button><img id="shotImg" alt="인증샷"><p id="shotTip">사진이 저장됐어요! 안 되면 사진을 길게 눌러 저장하세요.</p>
 <button id="shotShare">📤 인스타 스토리·친구에게 공유</button><br style="line-height:2.6"><a id="shotSave" download="재단랜선나들이.jpg">💾 다시 저장</a><button id="shotClose">닫기</button></div></div>
 <div id="stampFx"></div>
@@ -5637,6 +5642,35 @@ if (DEPT_INFO.monitorReport) {
   colliders.push([10.35, 11.45, -0.95, -0.5]);
 }
 
+/* ================= 📺 스케이트장 너머 대형 전광판: 왼쪽부터 모니터링단 → 성과 포럼 포스터 ================= */
+{
+  const BB = [[MON_BANNER, 480 / 1045, 'monitorReport'], [EVENT_INVITE, 520 / 491, 'event']];   // 포스터 추가는 여기에 [이미지, 가로/세로, 누르면 열 안내]
+  const PH = 15, GAP = 1.6, PAD = 1.4, HEAD = 2.4;
+  const ws = BB.map(b => PH * b[1]), W = ws.reduce((a, b) => a + b, 0) + GAP * (BB.length - 1) + PAD * 2, H = PH + PAD * 2 + HEAD;
+  const g = new THREE.Group(); g.position.set(RINK.x, 0, -86); scene.add(g);
+  const base = 7, cy = base + H / 2, frameM = new THREE.MeshBasicMaterial({ color: 0x14161c, fog: false });
+  const fr = new THREE.Mesh(new THREE.BoxGeometry(W + 0.8, H + 0.8, 0.8), frameM); fr.position.set(0, cy, -0.5); g.add(fr);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ color: 0x0b1530, fog: false })); scr.position.set(0, cy, -0.05); g.add(scr);
+  // 머리 띠
+  const ht = canvasTex(1024, 96, (c, w, h) => { const gr = c.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#1f3a8a'); gr.addColorStop(0.5, '#2b5fd9'); gr.addColorStop(1, '#1f3a8a'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#ffe9a0'; c.font = `900 52px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('📢 한국교과서연구재단 2026 주요 행사', w / 2, h / 2 + 2); });
+  const hd = new THREE.Mesh(new THREE.PlaneGeometry(W - PAD, HEAD - 0.4), new THREE.MeshBasicMaterial({ map: ht, fog: false, toneMapped: false })); hd.position.set(0, base + H - PAD / 2 - HEAD / 2, 0); g.add(hd);
+  let x = -W / 2 + PAD;
+  BB.forEach(([src, ar, key], i) => {
+    const w = ws[i], m = new THREE.Mesh(new THREE.PlaneGeometry(w, PH), new THREE.MeshBasicMaterial({ map: imgTex(src), fog: false, toneMapped: false }));
+    m.position.set(x + w / 2, base + PAD + PH / 2, 0.02); m.userData.dept = key; m.userData.far = true; g.add(m); signMeshes.push(m); x += w + GAP;
+  });
+  // 반짝이 전구 테두리
+  const bulbs = [], bm = new THREE.MeshBasicMaterial({ color: 0xffd76a, fog: false }), bg = new THREE.SphereGeometry(0.16, 8, 6);
+  const per = 2 * (W + H), N = Math.round(per / 1.1);
+  for (let k = 0; k < N; k++) { let d = k / N * per, bx, by; if (d < W) { bx = -W / 2 + d; by = H / 2; } else if ((d -= W) < H) { bx = W / 2; by = H / 2 - d; } else if ((d -= H) < W) { bx = W / 2 - d; by = -H / 2; } else { d -= W; bx = -W / 2; by = -H / 2 + d; }
+    const b = new THREE.Mesh(bg, bm.clone()); b.position.set(bx, cy + by, 0.1); g.add(b); bulbs.push(b); }
+  // 기둥
+  const pm = new THREE.MeshBasicMaterial({ color: 0x3a3f48, fog: false });
+  for (const sx of [-W / 3, W / 3]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.9, base, 0.9), pm); p.position.set(sx, base / 2, -0.6); g.add(p); }
+  setInterval(() => { const t = performance.now() / 300; bulbs.forEach((b, k) => b.material.color.setHex(((k + Math.floor(t)) % 3) ? 0xffd76a : 0xfff6d8)); }, 300);
+}
+
 /* ================= ✨ 금빛 가루 팡! ================= */
 const GOLDS = [0xffd34d, 0xf5c542, 0xffe9a0, 0xe8b84a, 0xfff3c4, 0xffffff];
 const goldGeo = new THREE.PlaneGeometry(0.16, 0.16), goldMats = GOLDS.map(c => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, transparent: true, toneMapped: false }));
@@ -6626,12 +6660,12 @@ $('shotShare').addEventListener('click', async () => {
 });
 
 /* ================= 🗺️ 미니맵 + 순간이동 ================= */
-const MAP = { x0: -27.2, x1: 53.0, z0: -24.0, z1: 66.8 };   // 아래쪽 보라매공원까지   // 위쪽 갤러리 F 까지 보이게   // 숨은 공간이 가장자리에 살짝 보이게 넓힘
+const MAP = { x0: -40, x1: 53.0, z0: -72, z1: 66.8 };   // ⛸️ 스케이트장·🎄 트리존까지 보이게 위로 넓힘   // 아래쪽 보라매공원까지   // 위쪽 갤러리 F 까지 보이게   // 숨은 공간이 가장자리에 살짝 보이게 넓힘
 const mapCv = $('mapCv'), mapG = mapCv.getContext('2d'), MW = mapCv.width, MH = mapCv.height;
 const mx = x => (x - MAP.x0) / (MAP.x1 - MAP.x0) * MW, mz = z => (z - MAP.z0) / (MAP.z1 - MAP.z0) * MH;
 const ROOMS = [['정보관', -1.0, -6.5], ['민원센터', 10.8, -6], ['서가', -13.3, 6], ['서가', 6.5, 6], ['연구소', -24.6, 6],
   ['회의실2', -20.2, 5], ['회의실1', 18.4, -6], ['휴게실', 18.4, 4], ['총무부', 26.2, 0.5], ['이사장실', 26.2, -8], ['국장실', 26.2, 8.7],
-  ['탕비실', 5.5, 14.8], ['로비', -4, 17.5], ['화장실', 16.5, 16.5], ['🌳 보라매공원', 12, 39], ['🕹️ 놀이터 T', 26.4, 18.6], ['🎄 크리스마스 광장', -16, -21.5]];
+  ['탕비실', 5.5, 14.8], ['로비', -4, 17.5], ['화장실', 16.5, 16.5], ['🌳 보라매공원', 12, 39], ['🕹️ 놀이터 T', 26.4, 18.6], ['🎄 트리존', -16, -28], ['⛸️ 스케이트장', -16, -58.5]];
 const SECRET_SPARK = [[-12.6, 12.3, 0], [29.4, 5.55, 2.1], [9.2, -11.85, 4.2]];   // 비밀의 도서관 책장 문 · 불멍 광장 책장 문
 function sparkle(g, x, y, r, a) {
   g.save(); g.globalAlpha = Math.max(0.15, a); g.translate(x, y);
@@ -6676,8 +6710,15 @@ function drawMapBase(cv = mapBase, labels = true) {
   { const k = mx(1) - mx(0), cx = mx(TRACK.x), cz = mz(TRACK.z), a = TRACK.a * k; g.strokeStyle = '#d0745e'; g.lineWidth = (TRACK.r1 - TRACK.r0) * k;
     const r = (TRACK.r0 + TRACK.r1) / 2 * k; g.beginPath(); g.moveTo(cx - a, cz - r); g.lineTo(cx + a, cz - r); g.arc(cx + a, cz, r, -Math.PI / 2, Math.PI / 2); g.lineTo(cx - a, cz + r); g.arc(cx - a, cz, r, Math.PI / 2, Math.PI * 1.5); g.stroke(); }
   g.fillStyle = '#3a2f5c'; g.fillRect(mx(GAME.x0), mz(GAME.z0), mx(GAME.x1) - mx(GAME.x0), mz(GAME.z1) - mz(GAME.z0));   // 🕹️ 놀이터 T
+  { const k = mx(1) - mx(0), kz = mz(1) - mz(0);   // 🎄 트리존 + ⛸️ 스케이트장
+    g.fillStyle = '#e6efe2'; g.beginPath(); g.ellipse(mx(BIGT.x), mz(BIGT.z), 11.5 * k, 11.5 * kz, 0, 0, 7); g.fill();
+    g.strokeStyle = '#b8232f'; g.lineWidth = 2 * k; g.beginPath(); g.moveTo(mx(BIGT.x), mz(BIGT.z - 8)); g.lineTo(mx(BIGT.x), mz(RINK.z + RINK.rz)); g.stroke();
+    g.beginPath(); g.moveTo(mx(BIGT.x + 8), mz(-30.7)); g.lineTo(mx(0), mz(-30.7)); g.stroke();
+    g.fillStyle = '#2f7d4a'; g.beginPath(); g.ellipse(mx(BIGT.x), mz(BIGT.z), 7.8 * k, 7.8 * kz, 0, 0, 7); g.fill();
+    g.fillStyle = '#f2c94c'; g.beginPath(); g.arc(mx(BIGT.x), mz(BIGT.z), 1.2 * k, 0, 7); g.fill();
+    g.fillStyle = '#d4ecf7'; g.strokeStyle = '#5d9cc4'; g.lineWidth = 1.2 * k; g.beginPath(); g.ellipse(mx(RINK.x), mz(RINK.z), RINK.rx * k, RINK.rz * kz, 0, 0, 7); g.fill(); g.stroke(); }
   g.fillStyle = '#8d97a3';
-  for (const c of colliders) { if (c[2] > 22.1 && c[0] > PARK.x0 && c[1] < PARK.x1) continue; if (secretSpot((c[0] + c[1]) / 2, (c[2] + c[3]) / 2) || c[2] > 12.95 && c[1] < -8.9) continue;   // 비밀 장소는 지도에 안 그림
+  for (const c of colliders) { if (c[2] > 22.1 && c[0] > PARK.x0 && c[1] < PARK.x1) continue; if (secretSpot((c[0] + c[1]) / 2, (c[2] + c[3]) / 2) || c[2] > 12.95 && c[1] < -8.9) continue; if (Math.hypot((c[0] + c[1]) / 2 - BIGT.x, (c[2] + c[3]) / 2 - BIGT.z) < 14.5 || (c[3] < -44 && c[0] > -33 && c[1] < 1)) continue;   // 트리·스케이트장 안쪽 칸막이는 안 그림   // 비밀 장소는 지도에 안 그림
     const w = mx(c[1]) - mx(c[0]), h = mz(c[3]) - mz(c[2]); if (w * h > 0.3 || Math.min(w, h) > 0.6) g.fillRect(mx(c[0]), mz(c[2]), Math.max(1, w), Math.max(1, h)); }
   drawZones(g, labels);
   if (!labels) return;

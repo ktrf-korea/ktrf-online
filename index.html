@@ -238,7 +238,9 @@
   #tvHud button.find { background: #1f7a3e; color: #fff; } #tvHud button.out { background: #1f3a5f; color: #fff; }
   #tvHud .tip { font-size: 12px; color: #fff; background: rgba(15,30,50,.55); padding: 5px 12px; border-radius: 999px; }
   body.treeView #actions, body.treeView #tcNear, body.treeView #joy, body.treeView #skHud { display: none !important; }
-  #tcSide.show { display: block; } #tcSide .x { position: absolute; right: 8px; top: 6px; border: 0; background: none; font-size: 16px; color: #9ca3af; cursor: pointer; }
+  #tcSide.show { display: block; }
+  #tcSide .zrow { display: flex; gap: 6px; margin-top: 10px; } #tcSide .zrow button { flex: 1; border: 0; border-radius: 999px; padding: 8px 0; font: 700 13px inherit; font-family: inherit; background: #eef3ea; color: #1f5f3a; cursor: pointer; }
+  body:has(#tcSide.show) #tcNear { display: none !important; } #tcSide .x { position: absolute; right: 8px; top: 6px; border: 0; background: none; font-size: 16px; color: #9ca3af; cursor: pointer; }
   #tcSide .id { font-size: 15px; font-weight: 900; color: #1f2937; padding-right: 20px; word-break: break-all; }
   #tcSide .m { font-size: 16px; line-height: 1.55; color: #374151; margin: 8px 0 8px; white-space: pre-wrap; word-break: keep-all; max-height: 26vh; overflow-y: auto; }
   #tcSide .tip { font-size: 11.5px; color: #9ca3af; }
@@ -509,7 +511,7 @@
 <div id="skHud"><button data-sk="skate" id="skRide">⛸️ 스케이트 타기</button><button data-sk="spin">🌀 스핀</button><button data-sk="jump">⭐ 싱글 점프</button><button data-sk="axel">✨ 더블 악셀</button></div>
 <div id="tcNear"><button data-n="find">🔍 아이디로 내 책갈피 찾기</button></div>
 <div id="tvHud"><div class="tip">🖱️ 휠·드래그(손가락으로 밀기)로 트리를 위아래·좌우로 둘러봐요</div><div class="row"><button data-tv="up">⬆️ 위로</button><button data-tv="down">⬇️ 아래로</button><button data-tv="left">⬅️ 왼쪽</button><button data-tv="right">➡️ 오른쪽</button></div><div class="row"><button data-tv="in">➕ 가까이</button><button data-tv="outz">➖ 멀리</button><button class="find" data-tv="find">🔍 아이디로 찾기</button><button class="out" data-tv="exit">✕ 나가기</button></div></div>
-<div id="tcSide"><button class="x">✕</button><div class="id"></div><div class="m"></div><div class="tip">✨ 반짝이는 게 내 책갈피예요 · 움직이면 다시 내 캐릭터로 돌아가요</div></div>
+<div id="tcSide"><button class="x">✕</button><div class="id"></div><div class="m"></div><div class="zrow"><button data-z="-3">➕ 가까이</button><button data-z="4">➖ 멀리</button></div><div class="tip">✨ 반짝이는 게 내 책갈피예요 · 휠로 줌 · 움직이면 다시 내 캐릭터로 돌아가요</div></div>
 <div id="tcFind"><div class="box"><button class="x" data-tc="close">✕</button><div class="h">🔍 책갈피 찾기</div><input id="tcQ" maxlength="30" placeholder="인스타 아이디를 적어 주세요 (예: ktrf_korea)"><div class="mine"></div><div id="tcRes"></div></div></div>
 <div id="tcWrite"><div class="box"><button class="x" data-tc="close">✕</button><div class="h">📚 마음 책갈피 꽂기</div><div class="s">10m 책 트리에 올해의 마음을 책갈피로 꽂아 주세요</div><div class="kind"><button data-k="me" class="on">💌 올해의 나에게</button><button data-k="ktrf">🏫 한국교과서연구재단에게</button></div><div class="cols" id="tcCols"></div><input id="tcName" maxlength="10" placeholder="이름 또는 별명 (안 쓰면 익명)"><textarea id="tcMsg" maxlength="76" rows="3" placeholder="올 한 해 나에게 하고 싶은 말을 적어 주세요"></textarea><div class="cnt"><span id="tcCnt">0</span>/76</div><button class="go" data-tc="send">🔖 트리에 책갈피 꽂기</button><div class="note">💬 <b>예쁜 말만 꽂아 주세요!</b> 누구나 볼 수 있어요 · 개인정보는 적지 말아 주세요</div></div></div>
 <div id="tcRead"><div class="card"><button class="x" data-tc="close">✕</button><div class="k"></div><div class="m"></div><div class="n"></div></div></div><button id="runBtn">🏃 달리기</button><div id="runHud"></div>
@@ -3570,6 +3572,8 @@ function tvExit(keepCam) {
   if (!keepCam) { const off = camera.position.clone().sub(controls.target).setLength(9); off.y = Math.max(off.y, 3); controls.target.set(player.position.x, 1.7, player.position.z); camera.position.copy(controls.target).add(off); }
 }
 setTimeout(() => {
+  renderer.domElement.addEventListener('wheel', e => { if (!TC.view || TV) return; e.preventDefault(); e.stopImmediatePropagation(); TC.view.dist += e.deltaY * 0.02; }, { passive: false, capture: true });
+  $('tcSide').addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (b && TC.view) TC.view.dist += +b.dataset.z; });
   const hud = $('tvHud');
   hud.addEventListener('pointerdown', e => { e.stopPropagation(); const b = e.target.closest('button[data-tv]'); if (!b || !TV) return; const k = b.dataset.tv;
     if (k === 'exit') { tvExit(); return; } if (k === 'find') { tcOpenFind(); return; } TV.hold = k; });
@@ -3683,7 +3687,7 @@ function tcShow(id) {   // 트리에서 그 책갈피 찾아 반짝 + 읽기
   tcGlow.position.set(m.position.x, m.position.y, m.position.z); tcGlow.rotation.order = 'YXZ'; tcGlow.rotation.set(m.rotation.x, m.rotation.y, m.rotation.z); tcGlow.visible = true; tcGlow.userData.t0 = performance.now();
   try { const w = new THREE.Vector3(); m.getWorldPosition(w); const d = new THREE.Vector3(w.x - BIGT.x, 0, w.z - BIGT.z).normalize();
     // 📷 카메라가 내 책갈피 앞으로 날아가서 머물러요 (내가 움직이거나 ✕를 누르면 다시 캐릭터로)
-    TC.view = { tx: w.x, ty: w.y, tz: w.z, cx: w.x + d.x * 7, cy: w.y + 0.8, cz: w.z + d.z * 7, px: player.position.x, pz: player.position.z }; } catch (e) {}
+    TC.view = { tx: w.x, ty: w.y, tz: w.z, dx: d.x, dz: d.z, dist: 11, cx: w.x + d.x * 11, cy: w.y + 1.2, cz: w.z + d.z * 11, px: player.position.x, pz: player.position.z }; } catch (e) {}
   if (tcSel && tcSel !== m) tcSel.scale.setScalar(1); tcSel = m; m.scale.setScalar(1.7); tcGlow.scale.setScalar(1.7);
   const r = TC.list.find(x => String(x.id) === String(id)); if (r) tcSideShow(r);
 }
@@ -7301,8 +7305,8 @@ function updatePlayer(dt) {
     camera.position.x += (cx - camera.position.x) * k; camera.position.y += (cy - camera.position.y) * k; camera.position.z += (cz - camera.position.z) * k;
     camera.lookAt(controls.target);
     if (Math.hypot(player.position.x - TV.px, player.position.z - TV.pz) > 0.3) tvExit();
-  } else if (TC.view) {   // 🔖 책갈피 보기 중
-    const v = TC.view, k = 0.08;
+  } else if (TC.view) {   // 🔖 책갈피 보기 중 (휠·➕➖로 가까이/멀리)
+    const v = TC.view, k = 0.08; v.dist = Math.min(45, Math.max(4, v.dist)); v.cx = v.tx + v.dx * v.dist; v.cz = v.tz + v.dz * v.dist; v.cy = v.ty + 1.2 + v.dist * 0.08;
     controls.target.x += (v.tx - controls.target.x) * k; controls.target.y += (v.ty - controls.target.y) * k; controls.target.z += (v.tz - controls.target.z) * k;
     camera.position.x += (v.cx - camera.position.x) * k; camera.position.y += (v.cy - camera.position.y) * k; camera.position.z += (v.cz - camera.position.z) * k;
     if (Math.hypot(player.position.x - v.px, player.position.z - v.pz) > 0.3 || !$('tcSide').classList.contains('show')) {   // 움직이면 다시 나를 따라와요

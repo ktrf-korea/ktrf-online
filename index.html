@@ -232,6 +232,12 @@
   #tcNear { position: fixed; bottom: 126px; left: 50%; transform: translateX(-50%); z-index: 8; display: none; gap: 8px; }
   #tcNear button { border: 0; border-radius: 22px; padding: 11px 18px; font-size: 15px; font-weight: 900; background: #1f7a4a; color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer; white-space: nowrap; }
   #tcSide { position: fixed; top: 96px; right: 14px; width: 270px; z-index: 30; display: none; background: rgba(255,255,255,.96); border-radius: 18px; padding: 14px 16px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.25); border-left: 8px solid #f06b9b; }
+  #tvHud { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 31; display: none; flex-direction: column; align-items: center; gap: 8px; }
+  #tvHud.show { display: flex; } #tvHud .row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  #tvHud button { border: 0; border-radius: 999px; padding: 11px 15px; font: 700 14px inherit; font-family: inherit; background: rgba(255,255,255,.96); color: #1f3a5f; box-shadow: 0 4px 14px rgba(0,0,0,.2); cursor: pointer; touch-action: none; user-select: none; }
+  #tvHud button.find { background: #1f7a3e; color: #fff; } #tvHud button.out { background: #1f3a5f; color: #fff; }
+  #tvHud .tip { font-size: 12px; color: #fff; background: rgba(15,30,50,.55); padding: 5px 12px; border-radius: 999px; }
+  body.treeView #actions, body.treeView #tcNear, body.treeView #joy, body.treeView #skHud { display: none !important; }
   #tcSide.show { display: block; } #tcSide .x { position: absolute; right: 8px; top: 6px; border: 0; background: none; font-size: 16px; color: #9ca3af; cursor: pointer; }
   #tcSide .id { font-size: 15px; font-weight: 900; color: #1f2937; padding-right: 20px; word-break: break-all; }
   #tcSide .m { font-size: 16px; line-height: 1.55; color: #374151; margin: 8px 0 8px; white-space: pre-wrap; word-break: keep-all; max-height: 26vh; overflow-y: auto; }
@@ -502,6 +508,7 @@
 <div id="parkHud"><button data-sky="clouds">☁️ 하늘 보기</button><button data-sky="stars">🌌 별 보기</button><button data-w="clear" class="on">☀️ 맑음</button><button data-w="rain">🌧️ 비</button><button data-w="snow">❄️ 눈</button><button data-pic="spread">🧺 돗자리 펴기</button><button data-pic="lie" style="display:none">😴 눕기</button><button data-pic="fold" style="display:none">🧺 접기</button></div>
 <div id="skHud"><button data-sk="skate" id="skRide">⛸️ 스케이트 타기</button><button data-sk="spin">🌀 스핀</button><button data-sk="jump">⭐ 싱글 점프</button><button data-sk="axel">✨ 더블 악셀</button></div>
 <div id="tcNear"><button data-n="find">🔍 아이디로 내 책갈피 찾기</button></div>
+<div id="tvHud"><div class="tip">🖱️ 휠·드래그(손가락으로 밀기)로 트리를 위아래·좌우로 둘러봐요</div><div class="row"><button data-tv="up">⬆️ 위로</button><button data-tv="down">⬇️ 아래로</button><button data-tv="left">⬅️ 왼쪽</button><button data-tv="right">➡️ 오른쪽</button></div><div class="row"><button data-tv="in">➕ 가까이</button><button data-tv="outz">➖ 멀리</button><button class="find" data-tv="find">🔍 아이디로 찾기</button><button class="out" data-tv="exit">✕ 나가기</button></div></div>
 <div id="tcSide"><button class="x">✕</button><div class="id"></div><div class="m"></div><div class="tip">✨ 반짝이는 게 내 책갈피예요 · 움직이면 다시 내 캐릭터로 돌아가요</div></div>
 <div id="tcFind"><div class="box"><button class="x" data-tc="close">✕</button><div class="h">🔍 책갈피 찾기</div><input id="tcQ" maxlength="30" placeholder="인스타 아이디를 적어 주세요 (예: ktrf_korea)"><div class="mine"></div><div id="tcRes"></div></div></div>
 <div id="tcWrite"><div class="box"><button class="x" data-tc="close">✕</button><div class="h">📚 마음 책갈피 꽂기</div><div class="s">10m 책 트리에 올해의 마음을 책갈피로 꽂아 주세요</div><div class="kind"><button data-k="me" class="on">💌 올해의 나에게</button><button data-k="ktrf">🏫 한국교과서연구재단에게</button></div><div class="cols" id="tcCols"></div><input id="tcName" maxlength="10" placeholder="이름 또는 별명 (안 쓰면 익명)"><textarea id="tcMsg" maxlength="76" rows="3" placeholder="올 한 해 나에게 하고 싶은 말을 적어 주세요"></textarea><div class="cnt"><span id="tcCnt">0</span>/76</div><button class="go" data-tc="send">🔖 트리에 책갈피 꽂기</button><div class="note">💬 <b>예쁜 말만 꽂아 주세요!</b> 누구나 볼 수 있어요 · 개인정보는 적지 말아 주세요</div></div></div>
@@ -2346,7 +2353,7 @@ renderer.domElement.addEventListener('pointerup', e => {
   const key = pickSign(e);
   if (key === 'tower' && inSecretRoom()) { openTower(); return; }
   if (key === 'quiz') { quizOpen(); return; }
-  if (key === 'bigTree') { tcOpenFind(); return; }
+  if (key === 'bigTree') { tvEnter(); return; }
   if (key === 'santa') { const L = ['🎅 호호호! 메리 크리스마스!', '🎅 예쁜 말 책갈피를 기다리고 있단다', '🎅 올 한 해 정말 수고 많았어요!', '🎁 착한 어린이… 아니 착한 어른이네요!']; toast(L[Math.floor(Math.random() * L.length)]); return; }
   if (key && key.startsWith('tcard:')) { tcRead(key.slice(6)); return; }
   if (key === 'eventForm') { window.open(EVT_FORM, '_blank', 'noopener'); toast('📝 이벤트 접수 폼을 열었어요'); return; }
@@ -3549,6 +3556,33 @@ function updateBigTree(t) {
 }
 /* 카드 저장: Supabase tree_cards 표 (없으면 내 화면에만 저장) */
 const TC = { kind: 'me', list: [], remote: false, loaded: false, col: -1 };
+// 🎄 트리 둘러보기 모드: 트리를 누르면 트리만 위아래·좌우로 볼 수 있어요
+let TV = null;
+function tvEnter() {
+  if (mode !== 'walk' || TV) return;
+  const a = Math.atan2(camera.position.x - BIGT.x, camera.position.z - BIGT.z);
+  TV = { a, h: 6, d: 30, px: player.position.x, pz: player.position.z, hold: null, drag: null };
+  controls.enabled = false; TC.view = null; document.body.classList.add('treeView'); $('tvHud').classList.add('show'); $('tcFind').classList.remove('show');
+  toast('🎄 휠·드래그로 트리를 위아래·좌우로 둘러봐요');
+}
+function tvExit(keepCam) {
+  if (!TV) return; TV = null; controls.enabled = true; document.body.classList.remove('treeView'); $('tvHud').classList.remove('show');
+  if (!keepCam) { const off = camera.position.clone().sub(controls.target).setLength(9); off.y = Math.max(off.y, 3); controls.target.set(player.position.x, 1.7, player.position.z); camera.position.copy(controls.target).add(off); }
+}
+setTimeout(() => {
+  const hud = $('tvHud');
+  hud.addEventListener('pointerdown', e => { e.stopPropagation(); const b = e.target.closest('button[data-tv]'); if (!b || !TV) return; const k = b.dataset.tv;
+    if (k === 'exit') { tvExit(); return; } if (k === 'find') { tcOpenFind(); return; } TV.hold = k; });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) hud.addEventListener(ev, () => { if (TV) TV.hold = null; });
+  const cv = renderer.domElement;
+  cv.addEventListener('wheel', e => { if (!TV) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.ctrlKey || e.shiftKey) TV.d += e.deltaY * 0.03; else TV.h -= e.deltaY * 0.012; }, { passive: false, capture: true });
+  cv.addEventListener('pointerdown', e => { if (TV) TV.drag = { x: e.clientX, y: e.clientY, moved: 0 }; }, true);
+  addEventListener('pointermove', e => { if (!TV || !TV.drag) return; const dx = e.clientX - TV.drag.x, dy = e.clientY - TV.drag.y; TV.drag.x = e.clientX; TV.drag.y = e.clientY; TV.drag.moved += Math.abs(dx) + Math.abs(dy);
+    TV.a -= dx * 0.006; TV.h += dy * 0.04; });
+  addEventListener('pointerup', () => { if (TV) TV.drag = null; });
+  addEventListener('keydown', e => { if (!TV) return; if (e.key === 'Escape') tvExit(); const m = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key]; if (m) { e.preventDefault(); e.stopImmediatePropagation(); TV.hold = m; } }, true);
+  addEventListener('keyup', e => { if (TV && /^Arrow/.test(e.key)) TV.hold = null; }, true);
+}, 0);
 const TCOL = [   // 🎨 책갈피 색 [이름, 진한색, 연한색, 무늬]
   ['벚꽃', '#f06b9b', '#ffe4ee', '#ffffff'], ['하늘', '#4a9bf0', '#e2f0ff', '#ffffff'], ['민트', '#25b38a', '#ddf6ec', '#ffffff'],
   ['레몬', '#e9a800', '#fff4cf', '#ffffff'], ['라벤더', '#8b6cf0', '#eee8ff', '#ffffff'], ['산타', '#d93a3a', '#ffe3e3', '#2e8b57']];
@@ -3641,6 +3675,7 @@ function tcSearch() {
 }
 let tcGlow = null;
 function tcShow(id) {   // 트리에서 그 책갈피 찾아 반짝 + 읽기
+  if (typeof TV !== 'undefined' && TV) tvExit(true);
   const m = tcMeshes.get(String(id)); if (!m) return;
   if (!tcGlow) { tcGlow = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.15, 40), new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, side: THREE.DoubleSide, toneMapped: false })); bigTree.add(tcGlow); }
   tcGlow.position.set(m.position.x, m.position.y, m.position.z); tcGlow.rotation.set(m.rotation.x, m.rotation.y, m.rotation.z); tcGlow.visible = true; tcGlow.userData.t0 = performance.now();
@@ -7254,7 +7289,15 @@ function updatePlayer(dt) {
   if (!(u.actionUntil > now)) { u.arms[0].rotation.z = 0; u.arms[1].rotation.z = 0; }
 
   // 카메라가 나를 따라오기 (1인칭이면 눈높이)
-  if (TC.view) {   // 🔖 책갈피 보기 중
+  if (TV) {   // 🎄 트리 둘러보기: 트리만 빙글 돌며 위아래로
+    const dt2 = 1 / 60; if (TV.hold) { const h = TV.hold; if (h === 'up') TV.h += 9 * dt2; if (h === 'down') TV.h -= 9 * dt2; if (h === 'left') TV.a -= 1.2 * dt2; if (h === 'right') TV.a += 1.2 * dt2; if (h === 'in') TV.d -= 14 * dt2; if (h === 'outz') TV.d += 14 * dt2; }
+    TV.h = Math.min(33, Math.max(1.5, TV.h)); TV.d = Math.min(60, Math.max(14, TV.d));
+    const tx = BIGT.x, tz = BIGT.z, cx = tx + Math.sin(TV.a) * TV.d, cz = tz + Math.cos(TV.a) * TV.d, cy = TV.h + 1.5, k = 0.12;
+    controls.target.x += (tx - controls.target.x) * k; controls.target.y += (TV.h - controls.target.y) * k; controls.target.z += (tz - controls.target.z) * k;
+    camera.position.x += (cx - camera.position.x) * k; camera.position.y += (cy - camera.position.y) * k; camera.position.z += (cz - camera.position.z) * k;
+    camera.lookAt(controls.target);
+    if (Math.hypot(player.position.x - TV.px, player.position.z - TV.pz) > 0.3) tvExit();
+  } else if (TC.view) {   // 🔖 책갈피 보기 중
     const v = TC.view, k = 0.08;
     controls.target.x += (v.tx - controls.target.x) * k; controls.target.y += (v.ty - controls.target.y) * k; controls.target.z += (v.tz - controls.target.z) * k;
     camera.position.x += (v.cx - camera.position.x) * k; camera.position.y += (v.cy - camera.position.y) * k; camera.position.z += (v.cz - camera.position.z) * k;

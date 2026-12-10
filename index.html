@@ -3179,7 +3179,8 @@ function label(text, x, y, z, size = 4.2) {
     g.fillStyle = '#3a9a4f'; g.beginPath(); g.arc(320 - w / 2 + 34, 64, 9, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#1f3a5f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 330, 66);
   });
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true }));
+  // 이름표가 벽·트리·책갈피 뒤로는 비쳐 보이지 않게 (가려지면 숨어요)
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: true, depthWrite: false, transparent: true, alphaTest: 0.05 }));
   s.scale.set(size, size / 5, 1); s.position.set(x, y, z); s.renderOrder = 10; scene.add(s);
 }
 // (출입문 표기 지움)
